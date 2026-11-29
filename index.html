@@ -5,514 +5,852 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#100b20">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="description" content="GeoRunner — a neon geometric endless runner by WRLDD Studios.">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-192.png">
 <title>GeoRunner | WRLDD Studios</title>
 <style>
+:root {
+  --bg:#100b20;--panel:#1b1230;--panel2:#25183d;--accent:#a879ff;
+  --accent2:#43e8ff;--text:#f5efff;--muted:#a99bbd;--line:#ffffff19;
+  --glow:#a879ff66;--danger:#ff557c;--good:#6fffc1;
+  --texture:radial-gradient(circle at 20% 20%,#ffffff0b 1px,transparent 2px);
+}
 *{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#090713;color:white;font-family:Inter,system-ui,-apple-system,sans-serif}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;touch-action:manipulation}
 button{font:inherit;color:inherit;cursor:pointer}
-#app{position:relative;width:100vw;height:100dvh;overflow:hidden;background:#090713}
-canvas{display:block;width:100%;height:100%;touch-action:none}
-.hidden{display:none!important}
-.overlay{position:absolute;inset:0;display:grid;place-items:center;padding:15px;background:#080610c9;backdrop-filter:blur(12px);overflow:auto;touch-action:pan-y}
-.panel{width:min(550px,96vw);max-height:92dvh;overflow:auto;padding:clamp(18px,4vw,30px);border:1px solid #ffffff28;border-radius:24px;background:linear-gradient(145deg,#241a39f5,#100c1df7);box-shadow:0 20px 90px #0009,0 0 50px #9d55ff22;text-align:center;touch-action:pan-y}
-.kicker{font-size:9px;letter-spacing:.3em;font-weight:1000;color:#73eaff}
-.logo{font-size:clamp(39px,10vw,62px);font-weight:1000;line-height:1;background:linear-gradient(100deg,#ff61c9,#ffd35a,#5ff5a1,#50dfff,#b67aff);background-clip:text;color:transparent;filter:drop-shadow(0 0 17px #a66bff66);margin:12px 0}
-.sub{color:#c1bad4;font-size:12px;line-height:1.7;max-width:390px;margin:12px auto 18px}
-.btn{border:1px solid #ffffff24;background:#ffffff0c;border-radius:12px;padding:12px 14px;font-size:10px;font-weight:1000;letter-spacing:.1em;text-transform:uppercase;transition:.15s}
-.btn:active{transform:scale(.96)}
-.btn:hover{background:#ffffff19;box-shadow:0 0 18px #a66bff22}
-.primary{width:100%;padding:15px;border:0;background:linear-gradient(100deg,#b34cff,#6559ed,#32c7e9);box-shadow:0 0 28px #9b56ff44;font-size:12px}
-.btnrow{display:flex;gap:8px;margin-top:10px}
-.btnrow .btn{flex:1}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:15px 0}
-.stat{border:1px solid #ffffff1b;background:#ffffff08;border-radius:13px;padding:11px 5px}
-.stat b{display:block;font-size:19px}
-.stat small{font-size:8px;color:#aaa3c3;letter-spacing:.12em}
-.split{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.split .btn{min-height:55px}
-.tabs{display:flex;gap:7px;margin:14px 0}
-.tab{flex:1;padding:10px 4px}
-.tab.active,.choice.selected{background:linear-gradient(100deg,#873bca,#287ec2);border-color:#ffffff55}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;text-align:left}
-.item{padding:11px;border:1px solid #ffffff20;border-radius:14px;background:#ffffff08;min-width:0}
-.item.selected{border-color:#65eaff;box-shadow:0 0 17px #54eaff22}
-.item b{font-size:11px}
-.item small{display:block;color:#aaa3c3;font-size:9px;margin-top:4px;line-height:1.5}
-.item button{width:100%;margin-top:9px}
-.itemhead{display:flex;align-items:center;gap:9px}
-.preview{width:43px;height:43px;border-radius:10px;background:#100e20;border:1px solid #ffffff33;display:grid;place-items:center;flex:none}
-.preview canvas{width:38px;height:38px}
-.meter{height:6px;border-radius:20px;background:#ffffff19;overflow:hidden;margin:8px 0}
-.meter span{height:100%;display:block;background:linear-gradient(90deg,#ff58c9,#ffe36b,#55eaff)}
-.choice{width:100%;margin:5px 0;text-align:left;padding:13px;border:1px solid #ffffff20;border-radius:12px;background:#ffffff08}
-.choice b{display:block;font-size:12px}
-.choice small{display:block;font-size:9px;color:#c2bad3;margin-top:3px}
-#hud{position:absolute;inset:0;pointer-events:none}
-#brand{position:absolute;top:max(12px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);font-size:10px;letter-spacing:.35em;font-weight:1000;color:#e0d0ff;text-shadow:0 0 15px #a66bff;white-space:nowrap}
-#scorebox{position:absolute;right:18px;top:max(34px,env(safe-area-inset-top));text-align:right}
-#scorebox small{font-size:8px;letter-spacing:.2em;color:#b8b0ce}
-#score{font-size:26px;font-weight:1000;display:block;line-height:1.2}
-#best{font-size:9px;color:#aaa3c3}
-#difficultyHud{position:absolute;left:18px;top:37px;font-size:9px;color:#c8b8ff;letter-spacing:.12em}
-#abilitybar{position:absolute;bottom:max(26px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;gap:7px;pointer-events:auto}
-.ability{width:clamp(68px,20vw,98px);padding:8px 3px;background:#100d20ed;border:1px solid #ffffff30;border-radius:11px;text-align:center;position:relative;overflow:hidden}
-.ability b{font-size:8px;display:block;white-space:nowrap}
-.ability small{font-size:8px;color:#bbb4d1}
-.ability:disabled{opacity:.5}
-.cool{position:absolute;bottom:0;left:0;width:100%;height:3px;background:#ffffff20}
-.cool span{display:block;height:100%;background:#5beaff}
-#pausebtn{position:absolute;right:17px;top:88px;width:38px;height:38px;border-radius:11px;background:#100d20dd;border:1px solid #ffffff33;pointer-events:auto}
-#hint{position:absolute;bottom:9px;left:50%;transform:translateX(-50%);font-size:8px;color:#bcb5d1;letter-spacing:.1em;white-space:nowrap}
-#toast{position:absolute;top:20%;left:50%;transform:translateX(-50%);padding:10px 16px;background:#171126ed;border:1px solid #ffffff33;border-radius:22px;font-size:10px;letter-spacing:.1em;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
-#toast.show{opacity:1}
-#intro{position:absolute;inset:0;z-index:10;background:radial-gradient(ellipse at center,#251838,#100b1d 60%,#080610);display:grid;place-items:center;opacity:1;transition:opacity 1s ease}
-#introText{font-size:clamp(15px,4vw,23px);font-weight:1000;letter-spacing:.18em;text-align:center;opacity:0}
-#introText.studio{animation:fromLeft .8s cubic-bezier(.2,.8,.2,1) forwards}
-#introText.game{font-size:clamp(43px,11vw,75px);letter-spacing:.04em;background:linear-gradient(90deg,#ff5ec9,#ffd65d,#55eaff,#b57aff);background-clip:text;color:transparent;animation:fromRight .8s cubic-bezier(.2,.8,.2,1) forwards}
-@keyframes fromLeft{from{opacity:0;transform:translateX(-110vw)}to{opacity:1;transform:translateX(0)}}
-@keyframes fromRight{from{opacity:0;transform:translateX(110vw)}to{opacity:1;transform:translateX(0)}}
-@media(max-height:560px){.panel{padding:14px}.logo{font-size:36px}.stats{margin:8px 0}}
+#app{position:relative;width:100%;height:100%;overflow:hidden;background:var(--bg)}
+#game{position:absolute;inset:0;width:100%;height:100%;display:block}
+#ambient{position:absolute;inset:0;pointer-events:none;background:var(--texture);opacity:.18;mix-blend-mode:screen}
+#vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 35%,#05020dcc 100%)}
+.screen{position:absolute;inset:0;display:none;overflow:auto;padding:clamp(16px,4vw,36px);padding-top:max(clamp(16px,4vw,36px),env(safe-area-inset-top));padding-bottom:max(clamp(16px,4vw,36px),env(safe-area-inset-bottom));background:linear-gradient(135deg,#100b20eF,#100b20c9);backdrop-filter:blur(15px);-webkit-backdrop-filter:blur(15px)}
+.screen.active{display:flex;flex-direction:column;animation:screenIn .45s ease both}
+@keyframes screenIn{from{opacity:0;filter:blur(12px);transform:scale(1.015)}to{opacity:1;filter:blur(0);transform:scale(1)}}
+#transition{position:absolute;inset:0;z-index:50;pointer-events:none;opacity:0;background:#090513;backdrop-filter:blur(0);transition:opacity .28s,backdrop-filter .28s}
+#transition.on{opacity:1;backdrop-filter:blur(18px)}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px;flex-wrap:wrap}
+.brand{font-size:clamp(24px,5vw,38px);font-weight:1000;letter-spacing:-1.8px}
+.brand span{color:var(--accent)}
+.subtitle{color:var(--muted);font-size:13px;margin-top:3px}
+.stats{display:flex;gap:9px;flex-wrap:wrap}
+.stat{background:#ffffff0d;border:1px solid var(--line);border-radius:13px;padding:9px 13px;font-weight:800;font-size:13px}
+.panel{background:linear-gradient(145deg,#24183beF,#160f29f2);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 15px 45px #0003}
+.panel h2,.panel h3{margin:0 0 9px}
+.muted{color:var(--muted)}
+.small{font-size:12px;color:var(--muted)}
+button.primary,.btn{border:1px solid #ffffff20;border-radius:13px;padding:12px 17px;background:linear-gradient(120deg,var(--accent),#7352d9);font-weight:850;color:white;box-shadow:0 5px 20px var(--glow);transition:transform .15s,filter .15s}
+button.primary:active,.btn:active{transform:scale(.97)}
+button.secondary{border:1px solid var(--line);border-radius:12px;padding:11px 15px;background:#ffffff0c;font-weight:750}
+button:disabled{opacity:.38;cursor:not-allowed;filter:grayscale(.6)}
+button.danger{background:#ff557c22;border-color:#ff557c66;color:#ff9bb1}
+.menu-layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(220px,.8fr);gap:15px;max-width:1100px;width:100%;margin:auto}
+.hero{min-height:330px;display:flex;flex-direction:column;justify-content:center;position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;width:300px;height:300px;border:1px solid #b88bff55;transform:rotate(45deg);right:-80px;top:-60px;box-shadow:0 0 60px #a879ff22,inset 0 0 60px #a879ff18}
+.hero h1{font-size:clamp(42px,9vw,76px);line-height:.94;letter-spacing:-4px;margin:0 0 13px;font-weight:1000}
+.hero h1 span{color:var(--accent)}
+.hero p{color:#c2b6d4;max-width:450px;line-height:1.6}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:17px}
+.side-menu{display:grid;gap:10px;align-content:center}
+.menu-button{width:100%;text-align:left;display:flex;justify-content:space-between;align-items:center;padding:15px 16px;border-radius:14px;border:1px solid var(--line);background:#ffffff0b;font-weight:800}
+.menu-button span:last-child{color:var(--accent2)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:11px}
+.item{background:#ffffff09;border:1px solid var(--line);border-radius:15px;padding:13px;min-height:112px;display:flex;flex-direction:column;gap:7px}
+.item.selected{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),0 0 25px var(--glow)}
+.item.locked{opacity:.7}
+.item strong{font-size:14px}
+.item .desc{font-size:11px;color:var(--muted);line-height:1.4}
+.item button{margin-top:auto}
+.preview{height:48px;display:flex;align-items:center;justify-content:center}
+.cube-preview{width:29px;height:29px;border:3px solid var(--c,var(--accent));background:color-mix(in srgb,var(--c,var(--accent)) 20%,transparent);box-shadow:0 0 17px var(--c,var(--accent));border-radius:5px;transform:rotate(15deg)}
+.back{margin-bottom:15px;align-self:flex-start}
+.screen-title{font-size:clamp(26px,5vw,38px);font-weight:950;letter-spacing:-1px;margin:0}
+.screen-head{margin-bottom:18px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.spread{justify-content:space-between}
+#hud{position:absolute;inset:0;display:none;pointer-events:none;padding:env(safe-area-inset-top) 15px 15px}
+#hud.active{display:block}
+.hud-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.hud-box{background:#100b20b9;border:1px solid #ffffff24;border-radius:12px;padding:8px 12px;font-weight:850;backdrop-filter:blur(8px)}
+#score{font-size:22px}
+#abilityButton{position:absolute;right:18px;bottom:22px;pointer-events:auto;width:70px;height:70px;border-radius:50%;border:2px solid var(--accent2);background:#160f29d9;box-shadow:0 0 22px #43e8ff44;font-weight:900}
+#pauseButton{pointer-events:auto}
+#jumpHint{position:absolute;bottom:27px;left:50%;transform:translateX(-50%);font-size:12px;color:#ffffff88;white-space:nowrap}
+#toast{position:absolute;z-index:80;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;background:#211633;border:1px solid var(--line);padding:11px 17px;border-radius:13px;font-weight:750;transition:.25s;pointer-events:none;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#pauseOverlay{position:absolute;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:#080511a8;backdrop-filter:blur(12px);padding:20px}
+#pauseOverlay.active{display:flex}
+.pause-card{width:min(400px,100%);text-align:center}
+#gameoverOverlay{position:absolute;inset:0;z-index:45;display:none;align-items:center;justify-content:center;background:#080511b0;backdrop-filter:blur(12px);padding:20px}
+#gameoverOverlay.active{display:flex}
+#gameoverOverlay .panel{width:min(430px,100%);text-align:center}
+#deathCanvas{position:absolute;inset:0;pointer-events:none;z-index:30}
+.bar{height:8px;border-radius:20px;background:#ffffff15;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));width:0}
+.map-card{min-height:145px;position:relative;overflow:hidden}
+.map-card:after{content:"";position:absolute;inset:0;opacity:.16;pointer-events:none;background:var(--map-pattern)}
+.map-card>*{position:relative;z-index:1}
+footer{text-align:center;color:#786b8d;font-size:11px;padding:20px 0 4px}
+@media(max-width:720px){.menu-layout{grid-template-columns:1fr}.hero{min-height:265px}.side-menu{grid-template-columns:repeat(2,minmax(0,1fr))}.menu-button{font-size:12px;padding:12px}.screen{padding-left:15px;padding-right:15px}}
+@media(max-width:390px){.side-menu{grid-template-columns:1fr 1fr}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
 <div id="app">
 <canvas id="game"></canvas>
-<div id="intro"><div id="introText"></div></div>
+<canvas id="deathCanvas"></canvas>
+<div id="ambient"></div><div id="vignette"></div><div id="transition"></div>
+
+<section id="home" class="screen active">
+  <header>
+    <div><div class="brand">GEO<span>RUNNER</span></div><div class="subtitle">WRLDD STUDIOS · THE GEOMETRIC RUNNER</div></div>
+    <div class="stats"><div class="stat">◈ <span id="homeOrbs">0</span></div><div class="stat">★ <span id="homeXP">0</span> XP</div></div>
+  </header>
+  <div class="menu-layout">
+    <div class="panel hero">
+      <div class="small">YOUR WORLD. YOUR RUN.</div>
+      <h1>RUN THE<br><span>UNKNOWN.</span></h1>
+      <p>Jump, dodge, collect orbs and explore 25 different worlds. Build your collection and master every challenge.</p>
+      <div class="actions"><button class="primary" onclick="startGame()">▶ PLAY</button><button class="secondary" onclick="openScreen('maps')">EXPLORE MAPS</button></div>
+      <div class="small" style="margin-top:20px">BEST SCORE: <strong id="homeBest">0</strong> · <span id="homeMap">Neon City</span></div>
+    </div>
+    <div class="side-menu">
+      <button class="menu-button" onclick="openScreen('garage')">◈ ICON GARAGE <span>→</span></button>
+      <button class="menu-button" onclick="openScreen('maps')">▦ WORLD MAPS <span>→</span></button>
+      <button class="menu-button" onclick="openScreen('missions')">✦ DAILY MISSIONS <span>→</span></button>
+      <button class="menu-button" onclick="openScreen('trials')">⚡ TRIALS CENTRE <span>→</span></button>
+      <button class="menu-button" onclick="openScreen('achievements')">🏆 ACHIEVEMENTS <span>→</span></button>
+      <button class="menu-button" onclick="openScreen('effects')">✹ DEATH EFFECTS <span>→</span></button>
+      <button class="menu-button" onclick="openScreen('settings')">⚙ SETTINGS <span>→</span></button>
+    </div>
+  </div>
+  <footer>GEO RUNNER · LOCAL SAVE · NO ACCOUNT REQUIRED</footer>
+</section>
+
+<section id="maps" class="screen">
+  <button class="secondary back" onclick="openScreen('home')">← BACK</button>
+  <div class="screen-head"><div class="small">25 WORLDS TO DISCOVER</div><h1 class="screen-title">WORLD SELECT</h1><p class="muted">Unlock worlds with orbs. Every difficulty is available in every world.</p></div>
+  <div class="grid" id="mapGrid"></div>
+</section>
+
+<section id="garage" class="screen">
+  <button class="secondary back" onclick="openScreen('home')">← BACK</button>
+  <div class="screen-head"><div class="small">MAKE IT YOURS</div><h1 class="screen-title">ICON GARAGE</h1><p class="muted">Collect unique icons, equip trails and upgrade your abilities.</p></div>
+  <div class="row spread"><h2>Icons</h2><div class="stat">◈ <span class="orbs">0</span></div></div>
+  <div class="grid" id="iconGrid"></div>
+  <h2 style="margin-top:25px">Trails</h2><div class="grid" id="trailGrid"></div>
+  <h2 style="margin-top:25px">Upgrades</h2><div class="grid" id="upgradeGrid"></div>
+</section>
+
+<section id="missions" class="screen">
+  <button class="secondary back" onclick="openScreen('home')">← BACK</button>
+  <div class="screen-head"><div class="small">A NEW SET EVERY DAY</div><h1 class="screen-title">DAILY MISSIONS</h1><p class="muted" id="missionDate"></p></div>
+  <div class="grid" id="missionGrid"></div>
+</section>
+
+<section id="trials" class="screen">
+  <button class="secondary back" onclick="openScreen('home')">← BACK</button>
+  <div class="screen-head"><div class="small">PROVE YOUR SKILL</div><h1 class="screen-title">TRIALS CENTRE</h1><p class="muted">Special challenges with one-time rewards.</p></div>
+  <div class="grid" id="trialGrid"></div>
+</section>
+
+<section id="achievements" class="screen">
+  <button class="secondary back" onclick="openScreen('home')">← BACK</button>
+  <div class="screen-head"><div class="small">MILESTONES & MASTERY</div><h1 class="screen-title">ACHIEVEMENTS</h1><p class="muted" id="achievementSummary"></p></div>
+  <div class="grid" id="achievementGrid"></div>
+</section>
+
+<section id="effects" class="screen">
+  <button class="secondary back" onclick="openScreen('home')">← BACK</button>
+  <div class="screen-head"><div class="small">MAKE EVERY EXIT UNIQUE</div><h1 class="screen-title">DEATH EFFECTS</h1><p class="muted">Unlock a visual effect to play when your run ends.</p></div>
+  <div class="grid" id="effectGrid"></div>
+</section>
+
+<section id="settings" class="screen">
+  <button class="secondary back" onclick="openScreen('home')">← BACK</button>
+  <div class="screen-head"><div class="small">YOUR GAME</div><h1 class="screen-title">SETTINGS</h1></div>
+  <div class="panel">
+    <h3>Difficulty</h3><div class="row" id="difficultyButtons"></div>
+    <p class="small">Difficulty affects speed, obstacle spacing and challenge. You can change it at any time.</p>
+    <hr style="border-color:var(--line);margin:20px 0">
+    <h3>Gameplay</h3>
+    <label class="row" style="margin:12px 0"><input type="checkbox" id="soundToggle" checked> Sound effects (visual feedback only)</label>
+    <label class="row" style="margin:12px 0"><input type="checkbox" id="reducedToggle"> Reduced screen effects</label>
+    <hr style="border-color:var(--line);margin:20px 0">
+    <h3>Save data</h3><p class="small">Your progress is stored in this browser on this device. Clearing browser data may erase it. There is no cloud sync.</p>
+    <button class="secondary" onclick="exportSave()">EXPORT SAVE BACKUP</button>
+    <button class="secondary" onclick="document.getElementById('importSave').click()">IMPORT SAVE BACKUP</button>
+    <input id="importSave" type="file" accept="application/json" hidden onchange="importSave(event)">
+  </div>
+</section>
+
 <div id="hud">
- <div id="brand">WRLDD STUDIOS</div>
- <div id="difficultyHud"></div>
- <div id="scorebox"><small>SCORE</small><strong id="score">00000</strong><div id="best">BEST 00000</div></div>
- <div id="abilitybar" class="hidden">
-  <button class="ability" id="overdrive"><b>⚡ OVERDRIVE</b><small>2× rewards</small><div class="cool"><span></span></div></button>
-  <button class="ability" id="powerA"><b>POWER A</b><small>Special ability</small><div class="cool"><span></span></div></button>
-  <button class="ability" id="powerB"><b>POWER B</b><small>Special ability</small><div class="cool"><span></span></div></button>
- </div>
- <button id="pausebtn" class="hidden" aria-label="Pause">Ⅱ</button>
- <div id="hint">SPACE / ↑ / CLICK / TAP TO JUMP</div>
- <div id="toast"></div>
+  <div class="hud-top">
+    <div class="hud-box">SCORE <div id="score">0</div></div>
+    <div class="row"><div class="hud-box">◈ <span id="runOrbs">0</span></div><button id="pauseButton" class="secondary" onclick="pauseGame()">Ⅱ</button></div>
+  </div>
+  <div id="jumpHint">TAP / SPACE TO JUMP</div>
+  <button id="abilityButton" onclick="activateAbility()">ABILITY</button>
 </div>
-<div id="home" class="overlay hidden"><div class="panel">
- <div class="kicker">WRLDD STUDIOS PRESENTS</div>
- <div class="logo">GEORUNNER</div>
- <p class="sub">A neon-powered endless journey. Dodge the danger. Collect the energy. Own the run.</p>
- <div class="stats"><div class="stat"><b id="homebest">0</b><small>PERSONAL BEST</small></div><div class="stat"><b id="homeorbs">0</b><small>ENERGY ORBS</small></div><div class="stat"><b id="homelevel">1</b><small>RUNNER RANK</small></div></div>
- <div class="split">
-  <button class="btn primary" id="start">▶ START RUN</button>
-  <button class="btn" id="openDifficulty">◈ DIFFICULTY<br><span id="difficultyLabel">AMATEUR</span></button>
- </div>
- <div class="btnrow"><button class="btn" id="openGarage">◈ ICON GARAGE</button><button class="btn" id="openMissions">✦ MISSIONS</button></div>
- <p class="sub" style="font-size:9px;margin-bottom:0">SPACE / ↑ / CLICK / TAP TO JUMP<br>1 · 2 · 3 TO ACTIVATE POWERS</p>
- </div></div>
-<div id="difficulty" class="overlay hidden"><div class="panel">
- <div class="kicker">CHOOSE YOUR CHALLENGE</div><div class="logo" style="font-size:36px">DIFFICULTY</div>
- <p class="sub">Choose how intense your run will be. You can change this whenever you like.</p>
- <div id="difficultyChoices"></div>
- <button class="btn" id="difficultyBack" style="width:100%;margin-top:12px">← BACK TO MENU</button>
- </div></div>
-<div id="garage" class="overlay hidden"><div class="panel">
- <div class="kicker">BUILD YOUR OWN LOOK</div><div class="logo" style="font-size:35px">ICON GARAGE</div>
- <p class="sub">Every icon has its own design and two special powers.</p>
- <div class="stats"><div class="stat"><b id="garageorbs">0</b><small>ORBS</small></div><div class="stat"><b id="garagelevel">1</b><small>RANK</small></div><div class="stat"><b id="garagexp">0</b><small>XP</small></div></div>
- <div class="tabs"><button class="btn tab active" data-tab="icons">ICONS</button><button class="btn tab" data-tab="trails">TRAILS</button><button class="btn tab" data-tab="upgrades">UPGRADES</button></div>
- <div class="grid" id="garagecontent"></div><button class="btn" id="garageback" style="width:100%;margin-top:13px">← BACK TO MENU</button>
- </div></div>
-<div id="missions" class="overlay hidden"><div class="panel">
- <div class="kicker">YOUR NEXT CHALLENGE</div><div class="logo" style="font-size:36px">MISSIONS</div>
- <div id="missionlist" style="display:grid;gap:9px;text-align:left"></div>
- <button class="btn" id="missionback" style="width:100%;margin-top:14px">← BACK TO MENU</button>
- </div></div>
-<div id="gameover" class="overlay hidden"><div class="panel">
- <div class="kicker">RUN REPORT • WRLDD STUDIOS</div><div class="logo" style="font-size:40px">RUN COMPLETE</div>
- <p class="sub">Every attempt makes the next one better.</p>
- <div class="stats"><div class="stat"><b id="finalscore">0</b><small>FINAL SCORE</small></div><div class="stat"><b id="earnedorbs">0</b><small>ORBS EARNED</small></div><div class="stat"><b id="earnedxp">0</b><small>XP EARNED</small></div></div>
- <div id="newbest" class="kicker" style="color:#ffe36b;margin:10px"></div>
- <div class="meter"><span id="xpbar" style="width:0%"></span></div><div id="rankprogress" style="font-size:9px;color:#aaa3c3;margin-bottom:12px"></div>
- <button class="btn primary" id="retry">↻ RUN IT BACK</button>
- <div class="btnrow"><button class="btn" id="runGarage">ICON GARAGE</button><button class="btn" id="runHome">MAIN MENU</button></div>
- </div></div>
-<div id="pause" class="overlay hidden"><div class="panel"><div class="kicker">RUN PAUSED</div><div class="logo" style="font-size:42px">TAKE FIVE</div><button class="btn primary" id="resume">RESUME RUN</button><button class="btn" id="quit" style="width:100%;margin-top:9px">END RUN</button></div></div>
+
+<div id="pauseOverlay">
+  <div class="panel pause-card"><div class="small">TAKE A BREATHER</div><h1>PAUSED</h1><p class="muted">Your run is waiting.</p><div class="actions" style="justify-content:center"><button class="primary" onclick="resumeGame()">RESUME</button><button class="secondary" onclick="quitGame()">QUIT RUN</button></div></div>
 </div>
+<div id="gameoverOverlay">
+  <div class="panel">
+    <div class="small">RUN COMPLETE</div><h1 style="font-size:42px;margin:8px 0">NICE RUN.</h1>
+    <div style="font-size:34px;font-weight:950" id="finalScore">0</div><div class="muted">SCORE</div>
+    <div class="row spread" style="margin:20px 0"><div>◈ <strong id="finalOrbs">0</strong> collected</div><div>★ <strong id="finalXP">0</strong> XP earned</div></div>
+    <div class="actions" style="justify-content:center"><button class="primary" onclick="startGame()">RUN AGAIN</button><button class="secondary" onclick="quitGame()">HOME</button></div>
+  </div>
+</div>
+<div id="toast"></div>
+</div>
+
 <script>
-(()=>{
-const $=id=>document.getElementById(id),canvas=$('game'),ctx=canvas.getContext('2d');
-const STORE='georunner-save-v2';
-const base={best:0,orbs:0,xp:0,unlockedCubes:['classic'],cube:'classic',unlockedTrails:['spark'],trail:'spark',difficulty:'Amateur',upgrades:{overdrive:0,ghost:0,chrono:0},missions:{runs:0,score:0,orbs:0}};
-let save;try{save={...base,...JSON.parse(localStorage.getItem(STORE)||'{}')};save.upgrades={...base.upgrades,...save.upgrades};save.missions={...base.missions,...save.missions};save.unlockedCubes=Array.isArray(save.unlockedCubes)?save.unlockedCubes:['classic'];save.unlockedTrails=Array.isArray(save.unlockedTrails)?save.unlockedTrails:['spark']}catch(e){save={...base}}
-const icons=[
-{id:'classic',name:'Prism Core',color:'#a66bff',cost:0,shape:'diamond',mark:'✦',a:['Aegis','shield'],b:['Nova Burst','burst']},
-{id:'sunset',name:'Solar Flare',color:'#ff5d9e',cost:45,shape:'sun',mark:'☼',a:['Solar Guard','shield'],b:['Sunrise Lift','double']},
-{id:'volt',name:'Voltbyte',color:'#ffe34f',cost:75,shape:'bolt',mark:'ϟ',a:['Static Charge','dash'],b:['Thunder Jump','double']},
-{id:'aqua',name:'Aqua Pulse',color:'#40eaff',cost:110,shape:'wave',mark:'≈',a:['Tidal Shield','shield'],b:['Current Rush','magnet']},
-{id:'toxic',name:'Toxic Bloom',color:'#65ff8b',cost:150,shape:'bio',mark:'☣',a:['Bio Barrier','shield'],b:['Toxic Attraction','magnet']},
-{id:'flame',name:'Inferno Rift',color:'#ff7545',cost:220,shape:'flame',mark:'♨',a:['Fire Dash','dash'],b:['Phoenix Rise','double']},
-{id:'cosmic',name:'Cosmic Nova',color:'#c18aff',cost:350,shape:'star',mark:'✧',a:['Star Shield','shield'],b:['Gravity Well','magnet']},
-{id:'glacier',name:'Frostbyte',color:'#b8f6ff',cost:450,shape:'ice',mark:'❄',a:['Ice Armour','shield'],b:['Frost Leap','double']},
-{id:'shadow',name:'Shadowbyte',color:'#7162aa',cost:520,shape:'moon',mark:'☾',a:['Night Veil','phase'],b:['Dark Step','dash']},
-{id:'circuit',name:'Circuit Breaker',color:'#ffcf48',cost:600,shape:'circuit',mark:'⌘',a:['Overclock','dash'],b:['Circuit Shield','shield']},
-{id:'ruby',name:'Ruby Reign',color:'#ff365e',cost:680,shape:'gem',mark:'♦',a:['Ruby Guard','shield'],b:['Redline','dash']},
-{id:'mint',name:'Mint Machine',color:'#55f0bd',cost:760,shape:'hex',mark:'⬡',a:['Mint Magnet','magnet'],b:['Spring Coil','double']},
-{id:'solar',name:'Solaris',color:'#ffb13d',cost:850,shape:'sunburst',mark:'✹',a:['Solar Wall','shield'],b:['Radiant Jump','double']},
-{id:'neon',name:'Neon Phantom',color:'#ff4de0',cost:950,shape:'cross',mark:'✣',a:['Phantom Phase','phase'],b:['Neon Dash','dash']},
-{id:'ocean',name:'Deep Current',color:'#238cff',cost:1050,shape:'drop',mark:'◆',a:['Deep Guard','shield'],b:['Ocean Pull','magnet']},
-{id:'acid',name:'Acid Reactor',color:'#b7ff35',cost:1180,shape:'gear',mark:'✺',a:['Reactor Shield','shield'],b:['Acid Burst','burst']},
-{id:'royal',name:'Royal Circuit',color:'#d2a0ff',cost:1300,shape:'crown',mark:'♛',a:['Royal Barrier','shield'],b:['Royal Bounce','double']},
-{id:'prism',name:'Prism Phantom',color:'#65e5ff',cost:1450,shape:'triangle',mark:'△',a:['Prism Phase','phase'],b:['Light Pull','magnet']},
-{id:'ember',name:'Ember Knight',color:'#ff794f',cost:1600,shape:'shield',mark:'⬟',a:['Knight Guard','shield'],b:['Ember Charge','dash']},
-{id:'eclipse',name:'Eclipse Zero',color:'#e4d8ff',cost:1800,shape:'eclipse',mark:'◉',a:['Eclipse Veil','phase'],b:['Zero Gravity','magnet']}
+"use strict";
+
+/* -------------------------------------------------------
+   GEORUNNER — WRLDD STUDIOS
+   Single-file build. Local-only progression.
+------------------------------------------------------- */
+
+const STORE="georunner-save-v2";
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const rand=(a,b)=>a+Math.random()*(b-a);
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
+const seeded=(seed)=>()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+
+const maps=[
+["Neon City","#a879ff","#43e8ff","◈",0,"City lights and glowing geometry."],
+["Magma Core","#ff653e","#ffc15a","♨",500,"A volcanic world of molten rivers."],
+["Frostbite","#83dfff","#d9f7ff","❄",1100,"Frozen peaks and icy platforms."],
+["Deep Space","#9b83ff","#4b5cff","✦",1800,"A distant field of stars."],
+["Mystic Forest","#56e69c","#b6ff8a","♧",2700,"Ancient trees and glowing spores."],
+["Sandstorm","#e6b66b","#ffe0a0","♢",3800,"Warm dunes and desert silhouettes."],
+["Abyss","#4675a9","#80d9ff","◉",5100,"The dark reaches beneath the surface."],
+["Glitch World","#ff58df","#54ffe5","▧",6600,"A world where reality flickers."],
+["Ironworks","#a5aab9","#ff9a54","⚙",8300,"Industrial steel and hot sparks."],
+["Infinity","#e5d7ff","#a879ff","∞",10200,"A world without an edge."],
+["Cyber Tokyo","#ff5ca8","#62dfff","▣",12400,"Neon streets and electric signs."],
+["Toxic Waste","#a4ee43","#e0ff83","☣",14800,"An unstable radioactive landscape."],
+["Sky Kingdom","#9bdfff","#fff1bd","☁",17500,"Floating islands above the clouds."],
+["Blood Moon","#ff536e","#d9a0ff","◐",20500,"A red moon over a strange horizon."],
+["Crystal Caverns","#8fffe6","#c8a8ff","◇",23800,"Shimmering crystal formations."],
+["Stormfront","#6a9dff","#d7e8ff","ϟ",27400,"Lightning across a stormy sky."],
+["Ancient Egypt","#e4b75f","#ffe8a2","𓂀",31300,"Golden ruins beneath the sun."],
+["Toybox","#ff8acb","#79f3ff","▣",35500,"A playful world of bright shapes."],
+["Arctic Night","#8bb8ff","#d4f3ff","✧",40000,"Quiet snow beneath a starry sky."],
+["Solar Flare","#ff9c39","#ffe26b","☀",44800,"A blazing world of solar energy."],
+["Haunted Manor","#9e7bbd","#7cdbb8","♜",49900,"An eerie old manor."],
+["Mechanical Garden","#83e6a0","#b4a5ff","❀",55300,"Nature and machinery intertwine."],
+["Ocean Depths","#3acbd8","#8cddff","≈",61000,"A deep underwater world."],
+["Parallel World","#e77dff","#76f4dc","⌘",67000,"Two realities overlap."],
+["The Final Frontier","#f2e5ff","#9f8bff","✦",73500,"The furthest edge of GeoRunner."]
+].map((m,i)=>({id:i,name:m[0],a:m[1],b:m[2],symbol:m[3],price:m[4],desc:m[5]}));
+
+const iconNames=[
+"Prism Core","Solar Flare","Voltbyte","Aqua Pulse","Toxic Bloom",
+"Inferno Rift","Cosmic Nova","Frostbyte","Shadowbyte","Circuit Breaker",
+"Ruby Reign","Mint Machine","Solaris","Neon Phantom","Deep Current",
+"Acid Reactor","Royal Circuit","Prism Phantom","Ember Knight","Eclipse Zero",
+"Pulse Engine","Star Shard","Void Runner","Crystal Shift","Omega Core"
 ];
+const iconAbilities=["shield","burst","double","dash","magnet","phase","shield","burst","double","dash","magnet","phase","shield","burst","double","dash","magnet","phase","shield","burst","double","dash","magnet","phase","shield"];
+const iconColors=["#a879ff","#ff9b47","#4beaff","#4bd9ff","#a5ef45","#ff634f","#b58aff","#a9eaff","#a6a0c6","#74edff","#ff4c72","#83ffbd","#ffe36d","#ff61da","#42baff","#c4ff4d","#a88aff","#df7dff","#ff9a55","#d3c4ff","#ff5b9b","#fff0a0","#8d84ff","#7dffe5","#ffffff"];
+const icons=iconNames.map((name,i)=>({id:i,name,color:iconColors[i],ability:iconAbilities[i],price:i===0?0:180+i*115,shape:i%8}));
+
 const trails=[
-{id:'spark',name:'Stardust',color:'#c38bff',cost:0},
-{id:'rainbow',name:'Prismatic Rush',color:'rainbow',cost:100},
-{id:'comet',name:'Comet Streak',color:'#53eaff',cost:160},
-{id:'embers',name:'Emberline',color:'#ff914d',cost:210}
+{id:"spark",name:"Spark",price:0,color:"#a879ff",desc:"A short purple glow."},
+{id:"rainbow",name:"Spectrum",price:700,color:"#ff7bdb",desc:"A shifting rainbow trail."},
+{id:"comet",name:"Comet",price:1400,color:"#69eaff",desc:"A cool comet streak."},
+{id:"embers",name:"Embers",price:2200,color:"#ff8956",desc:"Warm drifting sparks."}
+];
+const upgrades=[
+{id:"overdrive",name:"Overdrive",desc:"Slightly extends your ability duration.",base:500},
+{id:"ghost",name:"Ghost Step",desc:"A little extra protection after a jump.",base:650},
+{id:"chrono",name:"Chrono Core",desc:"Reduces ability recharge time.",base:800}
 ];
 const difficulties=[
-{name:'Amateur',speed:300,gap:1.65,spikes:1,height:0.82,desc:'A relaxed introduction. Learn the rhythm.'},
-{name:'Easy',speed:360,gap:1.42,spikes:1.2,height:0.94,desc:'A little quicker, with more obstacles.'},
-{name:'Medium',speed:425,gap:1.22,spikes:1.55,height:1.05,desc:'A proper test of timing and focus.'},
-{name:'Hard',speed:500,gap:1.05,spikes:1.9,height:1.13,desc:'Fast patterns and demanding jumps.'},
-{name:'Extreme',speed:570,gap:.94,spikes:2.2,height:1.22,desc:'A serious challenge. Fast, precise and unforgiving.'}
+{name:"Amateur",speed:285,gap:1.78,spikes:.9,height:.8},
+{name:"Easy",speed:345,gap:1.55,spikes:1.05,height:.9},
+{name:"Medium",speed:425,gap:1.28,spikes:1.3,height:1},
+{name:"Hard",speed:505,gap:1.10,spikes:1.65,height:1.1},
+{name:"Extreme",speed:575,gap:.98,spikes:1.95,height:1.18}
 ];
-const powerData={shield:{duration:5,cool:17},burst:{duration:2.4,cool:18},double:{duration:6,cool:20},dash:{duration:2.8,cool:20},magnet:{duration:7,cool:19},phase:{duration:2.7,cool:22}};
-let W=0,H=0,DPR=1,ground=0,mode='home',last=0,elapsed=0,score=0,speed=350,spawnTimer=1,runOrbs=0,runXp=0;
-let obstacles=[],particles=[],orbs=[],player={x:80,y:0,size:32,vy:0,angle:0,grounded:true,coyote:0,trail:[]};
-let active={overdrive:0,powerA:0,powerB:0},cool={overdrive:0,powerA:0,powerB:0};
-let shieldHits=0,doubleUsed=false,worldX=0,buildingX=0,skyline=[],lastRunTime=0;
-function persist(){try{localStorage.setItem(STORE,JSON.stringify(save))}catch(e){}}
-function level(){return Math.floor(save.xp/250)+1}
-function currentIcon(){return icons.find(x=>x.id===save.cube)||icons[0]}
-function currentTrail(){return trails.find(x=>x.id===save.trail)||trails[0]}
-function difficulty(){return difficulties.find(x=>x.name===save.difficulty)||difficulties[0]}
-function resize(){
- const r=canvas.getBoundingClientRect();DPR=Math.min(devicePixelRatio||1,2);
- W=r.width;H=r.height;canvas.width=Math.round(W*DPR);canvas.height=Math.round(H*DPR);ctx.setTransform(DPR,0,0,DPR,0,0);
- ground=H*.78;player.size=Math.max(27,Math.min(39,Math.min(W,H)*.075));player.x=Math.max(65,W*.16);
- // Always place the player on the ground after a resize or intro.
- if(mode!=='playing'&&mode!=='paused'&&mode!=='over'){player.y=ground-player.size;player.vy=0;player.grounded=true}
+
+const base={
+best:0,orbs:0,xp:0,unlockedCubes:["classic"],cube:"classic",
+unlockedTrails:["spark"],trail:"spark",difficulty:"Amateur",
+upgrades:{overdrive:0,ghost:0,chrono:0},missions:{runs:0,score:0,orbs:0},
+unlockedMaps:[0],map:0,unlockedEffects:["classic"],effect:"classic",
+completedTrials:[],achievements:[],stats:{runs:0,totalOrbs:0,totalScore:0,
+maxRun:0,iconsBought:0,mapsBought:0,missionsDone:0,extremeRuns:0,
+jumps:0,abilities:0,deaths:0},missionDay:"",missionProgress:{},missionClaims:[],
+settings:{reduced:false,sound:true}
+};
+function mergeSave(old){
+ const s={...base,...(old||{})};
+ s.upgrades={...base.upgrades,...(old?.upgrades||{})};
+ s.missions={...base.missions,...(old?.missions||{})};
+ s.stats={...base.stats,...(old?.stats||{})};
+ s.settings={...base.settings,...(old?.settings||{})};
+ for(const k of ["unlockedCubes","unlockedTrails","unlockedMaps","unlockedEffects","completedTrials","achievements","missionClaims"])s[k]=Array.isArray(s[k])?s[k]:base[k].slice();
+ s.missionProgress=s.missionProgress&&typeof s.missionProgress==="object"?s.missionProgress:{};
+ s.map=clamp(Number(s.map)||0,0,24);
+ if(!s.unlockedMaps.includes(0))s.unlockedMaps.unshift(0);
+ return s;
 }
-addEventListener('resize',resize);resize();
-function toast(t){$('toast').textContent=t;$('toast').classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').classList.remove('show'),1500)}
-function show(id){['home','garage','missions','difficulty','gameover','pause'].forEach(k=>$(k).classList.toggle('hidden',k!==id))}
-function refresh(){
- $('homebest').textContent=save.best;$('homeorbs').textContent=save.orbs;$('homelevel').textContent=level();
- $('best').textContent='BEST '+String(save.best).padStart(5,'0');
- $('difficultyLabel').textContent=save.difficulty.toUpperCase();
- $('difficultyHud').textContent=mode==='playing'?save.difficulty.toUpperCase():'';
+let save;
+try{save=mergeSave(JSON.parse(localStorage.getItem(STORE)||"null"))}catch(e){save=mergeSave(null)}
+function persist(){try{localStorage.setItem(STORE,JSON.stringify(save))}catch(e){toast("Could not save — browser storage may be full.")}}
+const activeMap=()=>maps[save.map]||maps[0];
+function setTheme(map){
+ const root=document.documentElement;
+ root.style.setProperty("--accent",map.a);root.style.setProperty("--accent2",map.b);
+ root.style.setProperty("--glow",map.a+"66");
+ const patterns=[
+ "radial-gradient(circle,#ffffff22 1px,transparent 2px)",
+ "repeating-linear-gradient(135deg,#ffffff0a 0 2px,transparent 2px 12px)",
+ "radial-gradient(circle at 20% 20%,#b8edff22 1px,transparent 3px)",
+ "radial-gradient(circle,#ffffff24 1px,transparent 1.5px)",
+ "repeating-linear-gradient(45deg,#83ff9b0a 0 2px,transparent 2px 13px)",
+ "radial-gradient(ellipse at 50% 100%,#f4d18b22 0 2px,transparent 3px)",
+ "repeating-linear-gradient(90deg,#70baff0b 0 1px,transparent 1px 9px)",
+ "repeating-linear-gradient(0deg,#ff70df12 0 2px,transparent 2px 8px)",
+ "repeating-linear-gradient(135deg,#ffffff0b 0 3px,transparent 3px 10px)"
+ ];
+ document.documentElement.style.setProperty("--texture",patterns[save.map%patterns.length]);
+ $("ambient").style.backgroundImage=patterns[save.map%patterns.length];
 }
-function intro(){
- const screen=$('intro'),el=$('introText');
- el.textContent='WRLDD STUDIOS PRESENTS';el.className='studio';
- setTimeout(()=>{el.className='';el.style.opacity='0'},1450);
- setTimeout(()=>{el.textContent='GEORUNNER';el.className='game'},1650);
- setTimeout(()=>{
-  screen.style.opacity='0';
-  setTimeout(()=>{screen.remove();mode='home';player.y=ground-player.size;player.vy=0;show('home');refresh()},1000);
- },3100);
+setTheme(activeMap());
+
+let toastTimer;
+function toast(msg){const el=$("toast");el.textContent=msg;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2200)}
+function refreshHome(){
+ $("homeOrbs").textContent=save.orbs;$("homeXP").textContent=save.xp;
+ $("homeBest").textContent=save.best;$("homeMap").textContent=activeMap().name;
+ document.querySelectorAll(".orbs").forEach(e=>e.textContent=save.orbs);
 }
-function burst(x,y,color,n=10){for(let i=0;i<n;i++)particles.push({x,y,vx:(Math.random()-.5)*340,vy:-Math.random()*270+40,life:.7,max:.7,color,size:Math.random()*4+2})}
-function reset(){
- const d=difficulty();
- score=0;elapsed=0;speed=d.speed;spawnTimer=d.gap;runOrbs=0;runXp=0;obstacles=[];particles=[];orbs=[];
- active={overdrive:0,powerA:0,powerB:0};cool={overdrive:0,powerA:0,powerB:0};
- shieldHits=0;doubleUsed=false;worldX=0;buildingX=0;
- player.y=ground-player.size;player.vy=0;player.angle=0;player.grounded=true;player.coyote=.12;player.trail=[];
- $('score').textContent='00000';$('abilitybar').classList.remove('hidden');$('pausebtn').classList.remove('hidden');
- refresh();updateAbilityLabels();
+function openScreen(id){
+ if(game.running)pauseGame();
+ document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+ $("hud").classList.remove("active");
+ $("pauseOverlay").classList.remove("active");
+ $("gameoverOverlay").classList.remove("active");
+ $(id).classList.add("active");
+ if(id==="home")refreshHome();
+ if(id==="maps")renderMaps();
+ if(id==="garage")renderGarage();
+ if(id==="missions")renderMissions();
+ if(id==="trials")renderTrials();
+ if(id==="achievements")renderAchievements();
+ if(id==="effects")renderEffects();
+ if(id==="settings")renderSettings();
 }
-function start(){reset();mode='playing';show('home');$('home').classList.add('hidden');$('gameover').classList.add('hidden');$('pause').classList.add('hidden');last=performance.now()}
-function jump(){
- if(mode!=='playing')return;
- if(player.grounded||player.coyote>0){player.vy=-Math.max(520,H*.78);player.grounded=false;player.coyote=0;doubleUsed=false;burst(player.x+player.size/2,ground,'#b98cff',6)}
- else if(active.powerB>0&&currentIcon().b[1]==='double'&&!doubleUsed){player.vy=-Math.max(490,H*.72);doubleUsed=true;burst(player.x+player.size/2,player.y+player.size,'#ffe36b',9)}
+async function transitionMap(id){
+ const t=$("transition");t.classList.add("on");
+ await new Promise(r=>setTimeout(r,300));
+ save.map=id;setTheme(activeMap());persist();refreshHome();
+ renderMaps();
+ await new Promise(r=>setTimeout(r,180));
+ t.classList.remove("on");
+ toast(activeMap().name+" selected");
 }
-function spawn(){
- const d=difficulty(),r=Math.random();
- if(r<.12&&d.name!=='Extreme')obstacles.push({type:'platform',x:W+25,w:85+Math.random()*35,h:38+Math.random()*23});
- else if(r<.23)obstacles.push({type:'pad',x:W+25,w:23,h:10,used:false});
- else{
-  let count=1;
-  if(Math.random()<.15*d.spikes)count=3;
-  else if(Math.random()<.5*d.spikes)count=2;
-  count=Math.min(3,count);
-  for(let i=0;i<count;i++)obstacles.push({type:'spike',x:W+25+i*player.size*.72,w:player.size*.82,h:player.size*(d.height*(.95+Math.random()*.12))})
+function renderMaps(){
+ $("mapGrid").innerHTML=maps.map(m=>{
+ const owned=save.unlockedMaps.includes(m.id),selected=save.map===m.id;
+ return `<div class="item map-card ${selected?"selected":""} ${owned?"":"locked"}" style="--map-pattern:${m.id%2?"repeating-linear-gradient(135deg,#ffffff0a 0 2px,transparent 2px 10px)":"radial-gradient(circle,#ffffff18 1px,transparent 2px)"};border-color:${selected?m.a:""}">
+ <div class="row spread"><strong>${m.symbol} ${m.name}</strong><span style="color:${m.a}">${owned?"✓": "◈ "+m.price}</span></div>
+ <div class="desc">${m.desc}</div><div class="small">${selected?"CURRENT WORLD":owned?"UNLOCKED":"LOCKED"}</div>
+ <button class="${owned?"secondary":"primary"}" onclick="mapAction(${m.id})">${selected?"SELECTED":owned?"PLAY THIS WORLD":"UNLOCK"}</button></div>`;
+ }).join("");
+}
+function mapAction(id){
+ const m=maps[id];
+ if(save.unlockedMaps.includes(id)){transitionMap(id);return}
+ if(save.orbs<m.price){toast("You need "+(m.price-save.orbs)+" more orbs.");return}
+ save.orbs-=m.price;save.unlockedMaps.push(id);save.stats.mapsBought++;
+ awardCheck();persist();transitionMap(id);
+}
+function renderGarage(){
+ $("iconGrid").innerHTML=icons.map(i=>{
+ const owned=save.unlockedCubes.includes(i.id===0?"classic":i.id);
+ const equipped=save.cube===(i.id===0?"classic":i.id);
+ return `<div class="item ${equipped?"selected":""} ${owned?"":"locked"}">
+ <div class="preview"><div class="cube-preview" style="--c:${i.color};border-radius:${i.shape%3===0?"50%":i.shape%3===1?"3px":"10px"};transform:rotate(${i.shape*11}deg)"></div></div>
+ <strong>${i.name}</strong><div class="desc">Ability: ${i.ability.toUpperCase()}</div>
+ <button class="${owned?"secondary":"primary"}" onclick="iconAction(${i.id})">${equipped?"EQUIPPED":owned?"EQUIP":"◈ "+i.price}</button></div>`;
+ }).join("");
+ $("trailGrid").innerHTML=trails.map(t=>{
+ const owned=save.unlockedTrails.includes(t.id),equipped=save.trail===t.id;
+ return `<div class="item ${equipped?"selected":""}"><div class="preview"><div style="width:80%;height:5px;border-radius:8px;background:linear-gradient(90deg,transparent,${t.color},transparent);box-shadow:0 0 15px ${t.color}"></div></div><strong>${t.name}</strong><div class="desc">${t.desc}</div><button class="${owned?"secondary":"primary"}" onclick="trailAction('${t.id}')">${equipped?"EQUIPPED":owned?"EQUIP":"◈ "+t.price}</button></div>`;
+ }).join("");
+ $("upgradeGrid").innerHTML=upgrades.map(u=>{
+ const level=save.upgrades[u.id]||0,price=u.base*(level+1);
+ return `<div class="item"><strong>${u.name} · Lv ${level}/5</strong><div class="desc">${u.desc}</div><div class="bar"><i style="width:${level*20}%"></i></div><button class="primary" ${level>=5?"disabled":""} onclick="upgradeAction('${u.id}')">${level>=5?"MAX LEVEL":"◈ "+price}</button></div>`;
+ }).join("");
+}
+function iconAction(id){
+ const i=icons[id],key=id===0?"classic":id;
+ if(save.unlockedCubes.includes(key)){save.cube=key;persist();renderGarage();return}
+ if(save.orbs<i.price){toast("Not enough orbs.");return}
+ save.orbs-=i.price;save.unlockedCubes.push(key);save.cube=key;save.stats.iconsBought++;
+ persist();awardCheck();renderGarage();toast(i.name+" unlocked!");
+}
+function trailAction(id){
+ const t=trails.find(x=>x.id===id);
+ if(!save.unlockedTrails.includes(id)){
+ if(save.orbs<t.price){toast("Not enough orbs.");return}
+ save.orbs-=t.price;save.unlockedTrails.push(id);
+ }
+ save.trail=id;persist();renderGarage();
+}
+function upgradeAction(id){
+ const u=upgrades.find(x=>x.id===id),level=save.upgrades[id]||0,price=u.base*(level+1);
+ if(level>=5)return;if(save.orbs<price){toast("Not enough orbs.");return}
+ save.orbs-=price;save.upgrades[id]++;persist();renderGarage();toast(u.name+" upgraded!");
+}
+
+/* Daily missions: deterministic selection from a 365-day pool.
+   Progress is recorded by event type, not by changing the target. */
+const missionTypes=[
+["runner","Complete runs",3,45,"runs"],["score","Reach a score",1200,55,"score"],
+["orbs","Collect orbs",35,45,"orbs"],["jumps","Jump",60,50,"jumps"],
+["ability","Use abilities",12,55,"abilities"],["survive","Survive for seconds",90,65,"seconds"],
+["distance","Travel distance",2500,55,"distance"],["near","Pass obstacles",35,60,"obstacles"],
+["world","Play a run in your selected world",1,70,"world"],
+["hard","Complete a Hard run",1,100,"hard"],
+["extreme","Complete an Extreme run",1,150,"extreme"]
+];
+function getDailyMissions(){
+ const day=today(),rng=seeded(hash(day+"-GeoRunner"));
+ const pool=missionTypes.slice(),chosen=[];
+ while(chosen.length<3&&pool.length){const i=Math.floor(rng()*pool.length);chosen.push(pool.splice(i,1)[0])}
+ return chosen.map((m,i)=>({id:day+"-"+m[0],type:m[0],name:m[1],goal:m[2],reward:m[3],unit:m[4]}));
+}
+function missionValue(m){return Number(save.missionProgress[m.id]||0)}
+function renderMissions(){
+ const day=today();$("missionDate").textContent="TODAY · "+day;
+ const list=getDailyMissions();
+ $("missionGrid").innerHTML=list.map(m=>{
+ const value=Math.min(m.goal,missionValue(m)),claimed=save.missionClaims.includes(m.id),done=value>=m.goal;
+ return `<div class="item"><div class="small">DAILY CHALLENGE</div><strong>${m.name}</strong><div class="desc">${value} / ${m.goal} ${m.unit}</div><div class="bar"><i style="width:${value/m.goal*100}%"></i></div><div class="row spread"><span class="small">◈ ${m.reward}</span><button class="${done&&!claimed?"primary":"secondary"}" ${!done||claimed?"disabled":""} onclick="claimMission('${m.id}',${m.reward})">${claimed?"CLAIMED":done?"CLAIM":"IN PROGRESS"}</button></div></div>`;
+ }).join("");
+}
+function claimMission(id,reward){
+ if(save.missionClaims.includes(id))return;
+ const m=getDailyMissions().find(x=>x.id===id);if(!m||missionValue(m)<m.goal)return;
+ save.missionClaims.push(id);save.orbs+=reward;save.stats.missionsDone++;persist();renderMissions();awardCheck();toast("Mission reward: "+reward+" orbs!");
+}
+function progressMission(type,amount=1){
+ for(const m of getDailyMissions()){
+ if(m.type===type||m.type==="runner"&&type==="runs"||m.type==="score"&&type==="score"||m.type==="orbs"&&type==="orbs"||m.type==="jumps"&&type==="jumps"||m.type==="ability"&&type==="abilities"){
+ save.missionProgress[m.id]=(save.missionProgress[m.id]||0)+amount;
+ }
  }
 }
-function activate(slot){
- if(mode!=='playing'||cool[slot]>0||active[slot]>0)return;
- const icon=currentIcon(),spec=slot==='powerA'?icon.a:slot==='powerB'?icon.b:null;
- if(slot==='overdrive'){active.overdrive=6+(save.upgrades.overdrive||0)*.8;cool.overdrive=18;toast('⚡ OVERDRIVE — DOUBLE REWARDS')}
- else{
-  const type=spec[1],data=powerData[type];active[slot]=data.duration;cool[slot]=data.cool;
-  if(type==='shield')shieldHits=1;
-  if(type==='double')doubleUsed=false;
-  toast(spec[0].toUpperCase()+' ACTIVATED');
+
+/* Trials */
+const trialData=[
+["First Steps","Complete your first run",1,"runs",100,"Easy"],
+["Getting Started","Reach 500 score",500,"score",120,"Easy"],
+["Orb Hunter","Collect 100 orbs",100,"orbs",150,"Easy"],
+["Long Distance","Reach 2,000 score",2000,"score",180,"Medium"],
+["No Ability Allowed","Complete a run without using ability",1,"noability",250,"Hard"],
+["Power User","Use your ability 10 times",10,"abilities",180,"Easy"],
+["Jump Master","Jump 100 times",100,"jumps",180,"Medium"],
+["Survivor","Survive 120 seconds in one run",120,"survive",250,"Hard"],
+["Hard Mode","Complete a Hard run",1,"hard",300,"Hard"],
+["Extreme Athlete","Complete an Extreme run",1,"extreme",500,"Extreme"],
+["World Explorer","Unlock 5 maps",5,"maps",300,"Medium"],
+["Icon Collector","Unlock 10 icons",10,"icons",300,"Medium"],
+["Trailblazer","Unlock every trail",4,"trails",300,"Medium"],
+["Million Steps","Reach 5,000 score",5000,"score",350,"Hard"],
+["Orb Vault","Collect 500 total orbs",500,"totalorbs",350,"Hard"],
+["Ability Master","Use abilities 50 times",50,"totalabilities",350,"Hard"],
+["Perfect Timing","Pass 50 obstacles",50,"obstacles",350,"Hard"],
+["Map Master","Unlock 15 maps",15,"maps",500,"Extreme"],
+["Collector's Path","Unlock 20 icons",20,"icons",500,"Extreme"],
+["The Final Frontier","Unlock all 25 maps",25,"maps",1000,"Extreme"],
+["Ten Runs","Complete 10 runs",10,"runs",250,"Medium"],
+["Twenty Runs","Complete 20 runs",20,"runs",400,"Hard"],
+["Score Chaser","Reach 10,000 score",10000,"score",600,"Extreme"],
+["Orb Legend","Collect 1,000 total orbs",1000,"totalorbs",600,"Extreme"],
+["Five Worlds","Play five different worlds",5,"worlds",300,"Medium"],
+["One Jump Only","Reach 500 score with one jump",500,"onejump",350,"Hard"],
+["Speed Demon","Reach 3,000 score on Extreme",3000,"extremeScore",600,"Extreme"],
+["Trial Veteran","Complete 10 trials",10,"trials",500,"Extreme"],
+["All Abilities","Unlock all ability types",6,"abilitiesTypes",500,"Extreme"],
+["The Long Haul","Reach 300 seconds total survival",300,"totaltime",450,"Hard"],
+["World Traveller","Unlock 10 maps",10,"maps",400,"Hard"],
+["Full Collection","Unlock all icons",25,"icons",1000,"Extreme"]
+];
+function trialProgress(t){
+ const s=save.stats;
+ switch(t[3]){
+ case"runs":return s.runs;case"score":return s.maxRun;case"orbs":return s.totalOrbs;
+ case"abilities":return s.totalAbilities||s.abilities;case"jumps":return s.totalJumps||s.jumps;
+ case"maps":return save.unlockedMaps.length;case"icons":return save.unlockedCubes.length;
+ case"trails":return save.unlockedTrails.length;case"totalorbs":return s.totalOrbs;
+ case"worlds":return save.unlockedMaps.length;case"trials":return save.completedTrials.length;
+ case"abilitiesTypes":return new Set(icons.filter(i=>save.unlockedCubes.includes(i.id===0?"classic":i.id)).map(i=>i.ability)).size;
+ case"totaltime":return s.totalTime||0;case"extremeScore":return save.difficulty==="Extreme"?s.maxRun:0;
+ default:return 0;
  }
- burst(player.x+player.size/2,player.y+player.size/2,slot==='overdrive'?'#ffe36b':icon.color,16);
 }
-function updateAbilityLabels(){
- const icon=currentIcon();
- $('powerA').querySelector('b').textContent=icon.a[0].toUpperCase();
- $('powerB').querySelector('b').textContent=icon.b[0].toUpperCase();
- $('powerA').querySelector('small').textContent='Special power';
- $('powerB').querySelector('small').textContent='Special power';
+function renderTrials(){
+ $("trialGrid").innerHTML=trialData.map((t,i)=>{
+ const done=save.completedTrials.includes(i),v=Math.min(t[2],trialProgress(t));
+ return `<div class="item"><div class="row spread"><span class="small">TRIAL ${String(i+1).padStart(2,"0")}</span><span class="small">${t[5]}</span></div><strong>${t[0]}</strong><div class="desc">${t[1]}</div><div class="bar"><i style="width:${v/t[2]*100}%"></i></div><div class="row spread"><span class="small">${v}/${t[2]} · ◈ ${t[4]}</span><span>${done?"✓":v>=t[2]?"READY":"…"}</span></div><button class="secondary" ${done||v<t[2]?"disabled":""} onclick="claimTrial(${i})">${done?"COMPLETED":v>=t[2]?"CLAIM REWARD":"IN PROGRESS"}</button></div>`;
+ }).join("");
 }
-function updateAbilities(dt){
- for(const k of Object.keys(active)){
-  active[k]=Math.max(0,active[k]-dt);cool[k]=Math.max(0,cool[k]-dt);
-  const b=$(k),baseCool=k==='overdrive'?18:k==='powerA'?powerData[currentIcon().a[1]].cool:powerData[currentIcon().b[1]].cool;
-  b.disabled=cool[k]>0||active[k]>0;
-  b.querySelector('small').textContent=active[k]>0?active[k].toFixed(1)+'s ACTIVE':cool[k]>0?Math.ceil(cool[k])+'s WAIT':k==='overdrive'?'2× rewards':'READY';
-  b.querySelector('.cool span').style.width=(100*(1-cool[k]/baseCool))+'%';
+function claimTrial(i){
+ if(save.completedTrials.includes(i))return;
+ const t=trialData[i];if(trialProgress(t)<t[2])return;
+ save.completedTrials.push(i);save.orbs+=t[4];persist();renderTrials();awardCheck();toast("Trial completed! +"+t[4]+" orbs");
+}
+
+/* Achievements */
+const achievementData=[
+["Welcome to GeoRunner","Complete your first run",()=>save.stats.runs>=1,100],
+["Getting Better","Reach a score of 500",()=>save.stats.maxRun>=500,100],
+["High Scorer","Reach a score of 2,000",()=>save.stats.maxRun>=2000,200],
+["Score Legend","Reach a score of 5,000",()=>save.stats.maxRun>=5000,350],
+["Ten Thousand","Reach a score of 10,000",()=>save.stats.maxRun>=10000,600],
+["Orb Starter","Collect 100 total orbs",()=>save.stats.totalOrbs>=100,100],
+["Orb Collector","Collect 500 total orbs",()=>save.stats.totalOrbs>=500,200],
+["Orb Millionaire","Collect 2,000 total orbs",()=>save.stats.totalOrbs>=2000,500],
+["First Purchase","Buy your first icon",()=>save.stats.iconsBought>=1,100],
+["Icon Collector","Unlock 5 icons",()=>save.unlockedCubes.length>=5,150],
+["Icon Fan","Unlock 10 icons",()=>save.unlockedCubes.length>=10,250],
+["Icon Expert","Unlock 20 icons",()=>save.unlockedCubes.length>=20,500],
+["Full Icon Set","Unlock all 25 icons",()=>save.unlockedCubes.length>=25,1000],
+["New Horizons","Unlock map 2",()=>save.unlockedMaps.length>=2,100],
+["Explorer","Unlock 5 maps",()=>save.unlockedMaps.length>=5,200],
+["World Wanderer","Unlock 10 maps",()=>save.unlockedMaps.length>=10,400],
+["Map Master","Unlock all 25 maps",()=>save.unlockedMaps.length>=25,1500],
+["Trail Mix","Unlock all trails",()=>save.unlockedTrails.length>=4,200],
+["Power Hungry","Unlock 6 ability types",()=>new Set(icons.filter(i=>save.unlockedCubes.includes(i.id===0?"classic":i.id)).map(i=>i.ability)).size>=6,300],
+["Ability Addict","Use 50 abilities",()=>save.stats.abilities>=50,250],
+["Jump Around","Jump 100 times",()=>save.stats.jumps>=100,150],
+["Jump Expert","Jump 1,000 times",()=>save.stats.jumps>=1000,500],
+["Five Runs","Complete 5 runs",()=>save.stats.runs>=5,150],
+["Twenty Runs","Complete 20 runs",()=>save.stats.runs>=20,300],
+["Fifty Runs","Complete 50 runs",()=>save.stats.runs>=50,600],
+["Hard Worker","Complete a Hard run",()=>save.stats.hardRuns>=1,300],
+["Extreme Athlete","Complete an Extreme run",()=>save.stats.extremeRuns>=1,500],
+["Survivor","Survive 60 seconds in a run",()=>save.stats.maxTime>=60,200],
+["Long Haul","Survive 180 seconds in a run",()=>save.stats.maxTime>=180,500],
+["Daily Routine","Complete 10 daily missions",()=>save.stats.missionsDone>=10,300],
+["Mission Master","Complete 50 daily missions",()=>save.stats.missionsDone>=50,800],
+["Trial Rookie","Complete 1 trial",()=>save.completedTrials.length>=1,150],
+["Trial Taker","Complete 5 trials",()=>save.completedTrials.length>=5,300],
+["Trial Champion","Complete 15 trials",()=>save.completedTrials.length>=15,700],
+["Trial Legend","Complete 25 trials",()=>save.completedTrials.length>=25,1000],
+["Death Collector","Unlock 5 death effects",()=>save.unlockedEffects.length>=5,200],
+["Explosion Expert","Unlock 15 death effects",()=>save.unlockedEffects.length>=15,500],
+["Full Effects","Unlock every death effect",()=>save.unlockedEffects.length>=28,1000],
+["Amateur Ace","Set a best score on Amateur",()=>save.best>=100,100],
+["Easy Does It","Reach 1,000 score on Easy",()=>save.stats.easyBest>=1000,200],
+["Medium Master","Reach 1,500 score on Medium",()=>save.stats.mediumBest>=1500,300],
+["Hardcore","Reach 2,000 score on Hard",()=>save.stats.hardBest>=2000,500],
+["Extreme Survivor","Reach 2,000 score on Extreme",()=>save.stats.extremeBest>=2000,700],
+["Five Minute Club","Survive 300 seconds total",()=>save.stats.totalTime>=300,500],
+["One Hundred Obstacles","Pass 100 obstacles",()=>save.stats.obstacles>=100,300],
+["Five Hundred Obstacles","Pass 500 obstacles",()=>save.stats.obstacles>=500,700],
+["First Death Effect","Equip a death effect",()=>save.effect!=="classic",100],
+["World Hopper","Play in 5 different worlds",()=>save.stats.worldsPlayed>=5,300],
+["All Difficulties","Set a score in every difficulty",()=>["Amateur","Easy","Medium","Hard","Extreme"].every(x=>(save.stats.difficultyScores||{})[x]>0),600],
+["Completionist","Unlock all icons, maps, trails and effects",()=>save.unlockedCubes.length>=25&&save.unlockedMaps.length>=25&&save.unlockedTrails.length>=4&&save.unlockedEffects.length>=28,2500]
+];
+function awardCheck(){
+ let newly=[];
+ achievementData.forEach((a,i)=>{
+ if(!save.achievements.includes(i)&&a[2]()){
+ save.achievements.push(i);save.orbs+=a[3];newly.push(a[0]);
  }
-}
-function die(){
- if(mode!=='playing')return;
- mode='over';$('abilitybar').classList.add('hidden');$('pausebtn').classList.add('hidden');
- burst(player.x+player.size/2,player.y+player.size/2,'#ff5dba',28);
- runOrbs+=Math.floor(score/35);runXp+=Math.floor(score/2);
- const old=save.best;save.best=Math.max(save.best,Math.floor(score));
- save.orbs+=runOrbs;save.xp+=runXp;save.missions.runs++;
- save.missions.score=Math.max(save.missions.score,Math.floor(score));save.missions.orbs+=runOrbs;
+ });
  persist();
- $('finalscore').textContent=Math.floor(score);$('earnedorbs').textContent=runOrbs;$('earnedxp').textContent=runXp;
- $('newbest').textContent=score>old?'✦ NEW PERSONAL BEST!':'';
- $('xpbar').style.width=((save.xp%250)/250*100)+'%';
- $('rankprogress').textContent='RANK '+level()+' • '+(save.xp%250)+' / 250 XP TO NEXT RANK';
- setTimeout(()=>{if(mode==='over')$('gameover').classList.remove('hidden')},260);
+ if(newly.length)newly.forEach((n,i)=>setTimeout(()=>toast("Achievement unlocked: "+n),i*2400));
+}
+function renderAchievements(){
+ const done=save.achievements.length;
+ $("achievementSummary").textContent=done+" / "+achievementData.length+" unlocked";
+ $("achievementGrid").innerHTML=achievementData.map((a,i)=>{
+ const unlocked=save.achievements.includes(i);
+ return `<div class="item ${unlocked?"selected":"locked"}"><div class="row spread"><span class="small">ACHIEVEMENT ${String(i+1).padStart(2,"0")}</span><span>${unlocked?"🏆":"🔒"}</span></div><strong>${a[0]}</strong><div class="desc">${a[1]}</div><div class="small">REWARD · ◈ ${a[3]}</div><div class="small">${unlocked?"UNLOCKED":"NOT YET UNLOCKED"}</div></div>`;
+ }).join("");
+}
+
+/* Death effect collection */
+const effectNames=[
+"Classic Burst","Neon Shatter","Pixel Pop","Starfall","Electric Arc","Crystal Bloom",
+"Solar Burst","Frost Fragments","Void Collapse","Rainbow Pulse","Glitch Scatter",
+"Comet Tail","Toxic Splash","Prism Explosion","Ember Storm","Ocean Ripple",
+"Thunder Flash","Shadow Fade","Golden Fragments","Cyber Sparks","Meteor Shower",
+"Quantum Split","Aurora Wave","Diamond Dust","Nova Burst","Phantom Bloom",
+"Infinity Shards","Omega Finale"
+];
+const effects=effectNames.map((name,i)=>({id:i,name,price:i===0?0:250+i*115,color:["#a879ff","#43e8ff","#ff70cf","#ffe27a","#74edff","#b5a1ff"][i%6]}));
+function renderEffects(){
+ $("effectGrid").innerHTML=effects.map(e=>{
+ const owned=save.unlockedEffects.includes(e.id===0?"classic":e.id),equipped=save.effect===(e.id===0?"classic":e.id);
+ return `<div class="item ${equipped?"selected":""}"><div class="preview"><div style="width:35px;height:35px;border-radius:50%;border:2px dashed ${e.color};box-shadow:0 0 20px ${e.color};"></div></div><strong>${e.name}</strong><div class="desc">Visual death effect</div><button class="${owned?"secondary":"primary"}" onclick="effectAction(${e.id})">${equipped?"EQUIPPED":owned?"EQUIP":"◈ "+e.price}</button></div>`;
+ }).join("");
+}
+function effectAction(id){
+ const e=effects[id],key=id===0?"classic":id;
+ if(!save.unlockedEffects.includes(key)){
+ if(save.orbs<e.price){toast("Not enough orbs.");return}
+ save.orbs-=e.price;save.unlockedEffects.push(key);
+ }
+ save.effect=key;persist();renderEffects();awardCheck();
+}
+
+/* Game engine */
+const canvas=$("game"),ctx=canvas.getContext("2d");
+const dcanvas=$("deathCanvas"),dctx=dcanvas.getContext("2d");
+let W=0,H=0,DPR=1,ground=0;
+function resize(){
+ DPR=Math.min(window.devicePixelRatio||1,2);W=innerWidth;H=innerHeight;
+ canvas.width=Math.floor(W*DPR);canvas.height=Math.floor(H*DPR);
+ dcanvas.width=canvas.width;dcanvas.height=canvas.height;
+ canvas.style.width=dcanvas.style.width=W+"px";canvas.style.height=dcanvas.style.height=H+"px";
+ ctx.setTransform(DPR,0,0,DPR,0,0);dctx.setTransform(DPR,0,0,DPR,0,0);
+ ground=H*.79;
+}
+window.addEventListener("resize",resize);resize();
+const game={running:false,paused:false,over:false,last:0,time:0,score:0,runOrbs:0,
+distance:0,speed:0,spawn:0,obstacles:[],orbs:[],particles:[],player:{x:0,y:0,vy:0,size:30,onGround:true},
+ability:0,abilityCooldown:0,shield:0,invuln:0,jumps:0,usedAbility:false,passed:0,
+map:0,difficulty:null,runTime:0,worldKey:0};
+const abilityDescriptions={shield:"SHIELD",burst:"BURST",double:"DOUBLE",dash:"DASH",magnet:"MAGNET",phase:"PHASE"};
+const currentIcon=()=>icons[Number(save.cube)||0]||icons[0];
+function startGame(){
+ document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+ $("gameoverOverlay").classList.remove("active");$("pauseOverlay").classList.remove("active");
+ game.running=true;game.paused=false;game.over=false;game.last=0;game.time=0;game.score=0;game.runOrbs=0;game.distance=0;game.spawn=1;
+ game.obstacles=[];game.orbs=[];game.particles=[];game.ability=0;game.abilityCooldown=0;game.shield=0;game.invuln=0;game.jumps=0;game.usedAbility=false;game.passed=0;game.runTime=0;game.map=save.map;game.worldKey=save.map;
+ game.difficulty=difficulties.find(d=>d.name===save.difficulty)||difficulties[0];
+ game.speed=game.difficulty.speed;game.player.x=Math.max(55,W*.18);game.player.size=Math.max(23,Math.min(34,W*.045));game.player.y=ground-game.player.size;game.player.vy=0;game.player.onGround=true;
+ $("hud").classList.add("active");$("score").textContent="0";$("runOrbs").textContent="0";
+ $("abilityButton").textContent=abilityDescriptions[currentIcon().ability];$("abilityButton").style.borderColor=currentIcon().color;
+ save.stats.worldsPlayed=save.stats.worldsPlayed||1;
+ gameLoop(performance.now());
+}
+function pauseGame(){if(!game.running||game.over)return;game.paused=true;$("pauseOverlay").classList.add("active")}
+function resumeGame(){if(!game.running||game.over)return;game.paused=false;$("pauseOverlay").classList.remove("active");game.last=performance.now();requestAnimationFrame(gameLoop)}
+function quitGame(){game.running=false;game.paused=false;$("hud").classList.remove("active");$("pauseOverlay").classList.remove("active");$("gameoverOverlay").classList.remove("active");openScreen("home")}
+function jump(){
+ if(!game.running||game.paused||game.over)return;
+ const p=game.player;
+ if(p.onGround){p.vy=-H*.78;p.onGround=false;game.jumps++;save.stats.jumps++;progressMission("jumps");}
+ else if(game.ability===0&&save.upgrades.ghost>0&&p.vy>0){p.vy=-H*.48;game.ability=0}
+}
+function activateAbility(){
+ if(!game.running||game.paused||game.over||game.abilityCooldown>0)return;
+ const type=currentIcon().ability;game.usedAbility=true;save.stats.abilities++;save.stats.totalAbilities=(save.stats.totalAbilities||0)+1;progressMission("abilities");
+ const level=save.upgrades.overdrive||0;
+ const duration=1.8+level*.22;
+ if(type==="shield"){game.shield=duration;game.invuln=duration}
+ if(type==="burst"){game.particles.push(...Array.from({length:30},()=>particle(game.player.x,game.player.y,"#a879ff")));game.invuln=duration}
+ if(type==="double"){game.player.vy=-H*.95;game.player.onGround=false;game.invuln=.5}
+ if(type==="dash"){game.speed*=1.6;game.invuln=1.1;game.dashTime=1.1}
+ if(type==="magnet"){game.magnet=duration}
+ if(type==="phase"){game.invuln=duration}
+ game.abilityCooldown=Math.max(3.8,7-(save.upgrades.chrono||0)*.6);
+}
+function particle(x,y,color){
+ return{x,y,vx:rand(-180,180),vy:rand(-220,100),life:rand(.3,.8),max:.8,color,size:rand(2,6)};
+}
+function spawnObstacle(){
+ const size=rand(24,42)*game.difficulty.height;
+ const type=Math.random()<.55?"spike":Math.random()<.5?"block":"double";
+ game.obstacles.push({x:W+40,w:type==="double"?size*1.8:size,h:size,type,passed:false});
+ if(Math.random()<.8){
+ const count=1+Math.floor(Math.random()*3);
+ for(let i=0;i<count;i++)game.orbs.push({x:W+80+i*27,y:ground-rand(65,130),r:7,got:false});
+ }
 }
 function update(dt){
- if(mode!=='playing')return;
- updateAbilities(dt);elapsed+=dt;
- const d=difficulty(),slow=active.powerA>0&&currentIcon().a[1]==='phase'||active.powerB>0&&currentIcon().b[1]==='phase';
- const scale=active.powerB>0&&currentIcon().b[1]==='magnet'?.9:1;
- const wd=dt*scale;
- speed=Math.min(d.speed+165,speed+dt*5);
- score+=dt*(10+speed*.012)*(active.overdrive>0?2:1);
- if(Math.random()<dt*(active.powerA>0&&currentIcon().a[1]==='magnet'||active.powerB>0&&currentIcon().b[1]==='magnet'?.8:.18))runOrbs+=active.overdrive>0?2:1;
- $('score').textContent=String(Math.floor(score)).padStart(5,'0');
- player.vy+=1750*wd;player.y+=player.vy*wd;
- if(player.y>=ground-player.size){player.y=ground-player.size;player.vy=0;player.grounded=true;player.coyote=.12;player.angle=Math.round(player.angle/(Math.PI/2))*(Math.PI/2)}else{player.grounded=false;player.coyote=Math.max(0,player.coyote-dt);player.angle+=wd*5}
- spawnTimer-=wd;
- if(spawnTimer<=0){spawn();spawnTimer=d.gap*(.9+Math.random()*.24)*Math.max(.72,d.speed/speed)}
- for(const o of obstacles){
-  o.x-=speed*wd;
-  const px=player.x+5,pr=player.x+player.size-5,pb=player.y+player.size-4;
-  if(o.type==='pad'&&!o.used&&pr>o.x&&px<o.x+o.w&&pb>ground-14&&player.grounded){o.used=true;player.vy=-Math.max(690,H*.96);player.grounded=false;burst(o.x,ground-10,'#ffe36b',13);toast('✦ BOOST PAD!')}
-  if(o.type==='platform'&&player.vy>=0&&pr>o.x&&px<o.x+o.w&&pb>=ground-o.h&&pb<=ground-o.h+player.vy*wd+10){player.y=ground-o.h-player.size;player.vy=0;player.grounded=true;player.coyote=.12}
-  if(o.type==='spike'&&pr>o.x+3&&px<o.x+o.w-3&&pb>ground-o.h*.72){
-   const icon=currentIcon(),powerA=active.powerA>0?icon.a[1]:'',powerB=active.powerB>0?icon.b[1]:'';
-   if(powerA==='phase'||powerB==='phase'||active.powerB>0&&powerB==='dash'||active.powerA>0&&powerA==='dash')continue;
-   if(shieldHits>0){shieldHits=0;active.powerA=0;active.powerB=0;burst(player.x+player.size/2,player.y,'#54eaff',20);toast('SHIELD BROKEN — SAVED YOU!');continue}
-   if(active.powerA>0&&powerA==='burst'||active.powerB>0&&powerB==='burst'){burst(o.x,ground-o.h,'#ffe36b',12);o.x=-100;continue}
-   die();
-  }
+ const p=game.player;game.time+=dt;game.runTime+=dt;game.distance+=game.speed*dt;
+ const ramp=1+Math.min(.65,game.runTime/180);
+ game.speed=game.difficulty.speed*ramp;
+ if(game.dashTime>0){game.dashTime-=dt;if(game.dashTime<=0)game.speed=game.difficulty.speed*ramp}
+ game.score=Math.floor(game.distance/9);
+ p.vy+=H*2.6*dt;p.y+=p.vy*dt;
+ if(p.y>=ground-p.size){p.y=ground-p.size;p.vy=0;p.onGround=true}
+ game.spawn-=dt;
+ if(game.spawn<=0){spawnObstacle();game.spawn=rand(game.difficulty.gap,game.difficulty.gap+0.65)*Math.max(.72,1-game.runTime/360)}
+ game.obstacles.forEach(o=>{
+ o.x-=game.speed*dt;
+ if(!o.passed&&o.x+o.w<p.x){o.passed=true;game.passed++;save.stats.obstacles=(save.stats.obstacles||0)+1}
+ const hit=p.x+p.size*.72>o.x&&p.x+p.size*.22<o.x+o.w&&p.y+p.size*.78>ground-o.h;
+ if(hit&&game.invuln<=0){
+ if(game.shield>0){game.shield=0;game.invuln=.8;o.x=-100;game.particles.push(...Array.from({length:18},()=>particle(p.x,p.y,activeMap().a)))}
+ else{endRun();return}
  }
- obstacles=obstacles.filter(o=>o.x+o.w>-30);
- // The scenery and floor share the same world movement, so they travel together.
- worldX=(worldX+speed*wd)%100000;
- particles.forEach(p=>{p.x+=p.vx*wd;p.y+=p.vy*wd;p.vy+=450*wd;p.life-=dt});
- particles=particles.filter(p=>p.life>0);
+ });
+ game.obstacles=game.obstacles.filter(o=>o.x+o.w>-50);
+ game.orbs.forEach(o=>{
+ o.x-=game.speed*dt;
+ if(game.magnet>0&&Math.abs(o.x-p.x)<220){o.x+=(p.x-o.x)*Math.min(1,dt*4);o.y+=(p.y-o.y)*Math.min(1,dt*4)}
+ if(!o.got&&Math.hypot(o.x-p.x-12,o.y-p.y-12)<30){o.got=true;game.runOrbs++;game.particles.push(...Array.from({length:5},()=>particle(o.x,o.y,activeMap().b)))}
+ });
+ game.orbs=game.orbs.filter(o=>!o.got&&o.x>-30);
+ game.particles.forEach(a=>{a.x+=a.vx*dt;a.y+=a.vy*dt;a.vy+=300*dt;a.life-=dt});
+ game.particles=game.particles.filter(a=>a.life>0);
+ game.invuln=Math.max(0,game.invuln-dt);game.shield=Math.max(0,game.shield-dt);game.magnet=Math.max(0,(game.magnet||0)-dt);
+ game.abilityCooldown=Math.max(0,game.abilityCooldown-dt);
+ $("score").textContent=game.score;$("runOrbs").textContent=game.runOrbs;
+ $("abilityButton").style.opacity=game.abilityCooldown>0?".45":"1";
+ $("abilityButton").textContent=game.abilityCooldown>0?game.abilityCooldown.toFixed(1):abilityDescriptions[currentIcon().ability];
+ progressMission("survive",dt);progressMission("distance",game.speed*dt);progressMission("obstacles",0);
 }
-function drawBuilding(x,w,h,index){
- const y=ground-h;
- ctx.fillStyle=index%2?'#211a38':'#19152d';ctx.fillRect(x,y,w,h);
- ctx.fillStyle='#35234e';ctx.fillRect(x,y,w,3);
- ctx.fillStyle=index%2?'#aa78ff55':'#55eaff44';
- for(let yy=y+13;yy<ground-8;yy+=17)for(let xx=x+7;xx<x+w-5;xx+=13)ctx.fillRect(xx,yy,4,6);
- ctx.fillStyle='#8f64d0';ctx.globalAlpha=.12;ctx.fillRect(x+2,y+2,2,h);ctx.globalAlpha=1;
+function endRun(){
+ if(game.over)return;game.over=true;game.running=false;
+ save.stats.runs++;save.stats.deaths++;save.stats.totalOrbs+=game.runOrbs;
+ save.stats.totalScore+=game.score;save.stats.maxRun=Math.max(save.stats.maxRun,game.score);
+ save.stats.maxTime=Math.max(save.stats.maxTime||0,game.runTime);
+ save.stats.totalTime=(save.stats.totalTime||0)+game.runTime;
+ save.best=Math.max(save.best,game.score);
+ save.orbs+=game.runOrbs;save.xp+=Math.floor(game.score/10)+game.runOrbs;
+ save.missions.runs++;save.missions.score=Math.max(save.missions.score,game.score);save.missions.orbs+=game.runOrbs;
+ save.stats.difficultyScores=save.stats.difficultyScores||{};
+ save.stats.difficultyScores[save.difficulty]=Math.max(save.stats.difficultyScores[save.difficulty]||0,game.score);
+ if(save.difficulty==="Hard")save.stats.hardRuns=(save.stats.hardRuns||0)+1;
+ if(save.difficulty==="Extreme")save.stats.extremeRuns++;
+ const bestKey=save.difficulty.toLowerCase()+"Best";
+ save.stats[bestKey]=Math.max(save.stats[bestKey]||0,game.score);
+ progressMission("runs");progressMission("score",game.score);progressMission("orbs",game.runOrbs);
+ if(save.difficulty==="Hard")progressMission("hard");
+ if(save.difficulty==="Extreme")progressMission("extreme");
+ if(game.score>=500&&game.jumps===1)save.stats.oneJump=1;
+ awardCheck();persist();
+ $("finalScore").textContent=game.score;$("finalOrbs").textContent=game.runOrbs;$("finalXP").textContent=Math.floor(game.score/10)+game.runOrbs;
+ $("hud").classList.remove("active");
+ deathBurst();
+ setTimeout(()=>{$("gameoverOverlay").classList.add("active");refreshHome()},1900);
 }
-function drawBackground(){
- ctx.fillStyle='#090713';ctx.fillRect(0,0,W,H);
- const g=ctx.createRadialGradient(W*.5,H*.34,5,W*.5,H*.34,Math.max(W,H)*.8);
- g.addColorStop(0,'#30204b');g.addColorStop(.48,'#17112b');g.addColorStop(1,'#080610');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
- // Two skyline layers move at different speeds for depth.
- const tile=125;
- for(let layer=0;layer<2;layer++){
-  const speedFactor=layer===0?.20:.42,offset=(worldX*speedFactor)%tile;
-  const count=Math.ceil(W/tile)+3;
-  for(let i=-2;i<count;i++){
-   const index=i+Math.floor(worldX*speedFactor/tile),x=i*tile-offset;
-   const h=layer===0?65+(Math.abs(index*37)%85):105+(Math.abs(index*53)%120);
-   const w=layer===0?72+(Math.abs(index*11)%35):85+(Math.abs(index*19)%35);
-   drawBuilding(x,w,h,index+layer);
-  }
+function deathBurst(){
+ const p=game.player;const e=effects.find(x=>x.id===Number(save.effect))||effects[0];
+ for(let i=0;i<65;i++)game.particles.push(particle(p.x+p.size/2,p.y+p.size/2,e.color));
+ const start=performance.now();
+ function frame(now){
+ dctx.clearRect(0,0,W,H);
+ const elapsed=(now-start)/1000;
+ game.particles.forEach(a=>{
+ a.x+=a.vx/60;a.y+=a.vy/60;a.vy+=4;
+ dctx.globalAlpha=clamp(a.life/.8,0,1);dctx.fillStyle=a.color;
+ dctx.beginPath();dctx.arc(a.x,a.y,a.size,0,Math.PI*2);dctx.fill();
+ });
+ dctx.globalAlpha=1;
+ if(elapsed<1.8)requestAnimationFrame(frame);else dctx.clearRect(0,0,W,H);
  }
- // Stars drift slowly and wrap around invisibly.
- for(let i=0;i<48;i++){
-  const x=((i*139-worldX*.035)% (W+20)+W+20)%(W+20),y=(i*71)%Math.max(ground-40,1);
-  ctx.globalAlpha=.22+.18*Math.sin(elapsed+i);ctx.fillStyle=i%2?'#b9a2ff':'#70eaff';ctx.fillRect(x,y,2,2);
- }
- ctx.globalAlpha=1;
- const floor=ctx.createLinearGradient(0,ground,0,H);floor.addColorStop(0,'#211941');floor.addColorStop(1,'#090713');ctx.fillStyle=floor;ctx.fillRect(0,ground,W,H);
- // Perspective grid lines move continuously with the floor.
- ctx.save();ctx.beginPath();ctx.rect(0,ground,W,H-ground);ctx.clip();
- for(let i=0;i<19;i++){
-  const z=((i/19)+(worldX*.0008)%1)%1,y=ground+Math.pow(z,1.7)*(H-ground);
-  ctx.strokeStyle=`rgba(92,220,255,${.09+z*.23})`;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();
- }
- // Two restrained accent colours instead of a full rainbow.
- const spacing=65,offset=worldX*.75%spacing;
- for(let i=-1;i<Math.ceil(W/spacing)+2;i++){
-  const x=i*spacing-offset;ctx.strokeStyle=i%2?'#a66bff44':'#54eaff44';
-  ctx.beginPath();ctx.moveTo(x,ground);ctx.lineTo(W/2+(x-W/2)*1.9,H);ctx.stroke();
- }
- ctx.restore();
- ctx.fillStyle='#54eaff';ctx.shadowBlur=17;ctx.shadowColor='#54eaff';ctx.fillRect(0,ground-2,W,2);ctx.shadowBlur=0;
- const markerOffset=worldX%58;
- for(let i=-1;i<Math.ceil(W/58)+2;i++){ctx.fillStyle=i%2?'#a66bff':'#54eaff';ctx.globalAlpha=.65;ctx.fillRect(i*58-markerOffset,ground+8,22,2)}
- ctx.globalAlpha=1;
+ requestAnimationFrame(frame);
 }
-function drawIconShape(c,s){
- ctx.beginPath();
- switch(c.shape){
- case 'sun':ctx.arc(0,0,s*.24,0,Math.PI*2);for(let i=0;i<8;i++){let a=i*Math.PI/4;ctx.moveTo(Math.cos(a)*s*.31,Math.sin(a)*s*.31);ctx.lineTo(Math.cos(a)*s*.43,Math.sin(a)*s*.43)}break;
- case 'bolt':ctx.moveTo(4,-s*.4);ctx.lineTo(-s*.22,s*.03);ctx.lineTo(-s*.02,s*.03);ctx.lineTo(-s*.16,s*.4);ctx.lineTo(s*.26,-s*.08);ctx.lineTo(s*.04,-s*.08);ctx.closePath();break;
- case 'wave':for(let i=0;i<2;i++){ctx.moveTo(-s*.32,-s*.12+i*s*.23);ctx.quadraticCurveTo(-s*.12,-s*.34+i*s*.23,s*.02,-s*.12+i*s*.23);ctx.quadraticCurveTo(s*.19,s*.1+i*s*.23,s*.32,-s*.12+i*s*.23)}break;
- case 'bio':for(let i=0;i<3;i++){let a=i*Math.PI*2/3-Math.PI/2;ctx.moveTo(0,0);ctx.lineTo(Math.cos(a)*s*.38,Math.sin(a)*s*.38)}ctx.arc(0,0,s*.1,0,Math.PI*2);break;
- case 'flame':ctx.moveTo(0,s*.4);ctx.quadraticCurveTo(-s*.4,s*.08,-s*.1,-s*.35);ctx.quadraticCurveTo(-s*.05,-s*.05,s*.1,-s*.16);ctx.quadraticCurveTo(s*.4,s*.12,0,s*.4);break;
- case 'star':for(let i=0;i<10;i++){let a=-Math.PI/2+i*Math.PI/5,r=i%2?s*.14:s*.4;let x=Math.cos(a)*r,y=Math.sin(a)*r;i?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.closePath();break;
- case 'ice':ctx.moveTo(0,-s*.42);ctx.lineTo(s*.31,-s*.12);ctx.lineTo(s*.25,s*.3);ctx.lineTo(0,s*.42);ctx.lineTo(-s*.25,s*.3);ctx.lineTo(-s*.31,-s*.12);ctx.closePath();break;
- case 'moon':ctx.arc(0,0,s*.34,-1.2,1.2);ctx.arc(s*.16,0,s*.28,1.8,4.5,true);break;
- case 'circuit':ctx.rect(-s*.3,-s*.3,s*.6,s*.6);ctx.moveTo(-s*.45,0);ctx.lineTo(-s*.25,0);ctx.moveTo(s*.25,0);ctx.lineTo(s*.45,0);ctx.moveTo(0,-s*.45);ctx.lineTo(0,-s*.25);break;
- case 'gem':ctx.moveTo(0,-s*.4);ctx.lineTo(s*.38,-s*.1);ctx.lineTo(s*.22,s*.38);ctx.lineTo(-s*.22,s*.38);ctx.lineTo(-s*.38,-s*.1);ctx.closePath();break;
- case 'hex':for(let i=0;i<6;i++){let a=i*Math.PI/3;let x=Math.cos(a)*s*.36,y=Math.sin(a)*s*.36;i?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.closePath();break;
- case 'sunburst':ctx.arc(0,0,s*.17,0,Math.PI*2);for(let i=0;i<12;i++){let a=i*Math.PI/6;ctx.moveTo(Math.cos(a)*s*.25,Math.sin(a)*s*.25);ctx.lineTo(Math.cos(a)*s*.42,Math.sin(a)*s*.42)}break;
- case 'cross':ctx.moveTo(-s*.12,-s*.4);ctx.lineTo(s*.12,-s*.4);ctx.lineTo(s*.12,-s*.12);ctx.lineTo(s*.4,-s*.12);ctx.lineTo(s*.4,s*.12);ctx.lineTo(s*.12,s*.12);ctx.lineTo(s*.12,s*.4);ctx.lineTo(-s*.12,s*.4);ctx.lineTo(-s*.12,s*.12);ctx.lineTo(-s*.4,s*.12);ctx.lineTo(-s*.4,-s*.12);ctx.lineTo(-s*.12,-s*.12);ctx.closePath();break;
- case 'drop':ctx.moveTo(0,-s*.42);ctx.quadraticCurveTo(s*.48,s*.1,0,s*.4);ctx.quadraticCurveTo(-s*.48,s*.1,0,-s*.42);break;
- case 'gear':for(let i=0;i<16;i++){let a=i*Math.PI/8,r=i%2?s*.27:s*.4;let x=Math.cos(a)*r,y=Math.sin(a)*r;i?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.closePath();break;
- case 'crown':ctx.moveTo(-s*.38,s*.27);ctx.lineTo(-s*.34,-s*.2);ctx.lineTo(-s*.12,0);ctx.lineTo(0,-s*.37);ctx.lineTo(s*.13,0);ctx.lineTo(s*.35,-s*.2);ctx.lineTo(s*.38,s*.27);ctx.closePath();break;
- case 'triangle':ctx.moveTo(0,-s*.4);ctx.lineTo(s*.38,s*.32);ctx.lineTo(-s*.38,s*.32);ctx.closePath();break;
- case 'shield':ctx.moveTo(0,-s*.4);ctx.lineTo(s*.34,-s*.24);ctx.lineTo(s*.3,s*.16);ctx.lineTo(0,s*.4);ctx.lineTo(-s*.3,s*.16);ctx.lineTo(-s*.34,-s*.24);ctx.closePath();break;
- case 'eclipse':ctx.arc(0,0,s*.35,0,Math.PI*2);ctx.moveTo(s*.15,-s*.3);ctx.arc(s*.15,0,s*.3,-1.2,1.2,true);break;
- default:ctx.moveTo(0,-s*.35);ctx.lineTo(s*.3,0);ctx.lineTo(0,s*.35);ctx.lineTo(-s*.3,0);ctx.closePath();
- }
-}
-function drawCube(){
- const s=player.size,x=player.x+s/2,y=player.y+s/2,c=currentIcon(),t=currentTrail();
- player.trail.push({x,y});if(player.trail.length>8)player.trail.shift();
- for(let i=0;i<player.trail.length-1;i++){
-  const p=player.trail[i],f=(i+1)/player.trail.length;ctx.save();ctx.globalAlpha=f*.4;ctx.lineWidth=2+f*3;ctx.lineCap='round';
-  ctx.strokeStyle=t.color==='rainbow'?`hsl(${(elapsed*140+i*40)%360} 100% 68%)`:t.color;
-  ctx.shadowBlur=8;ctx.shadowColor=ctx.strokeStyle;ctx.beginPath();ctx.moveTo(p.x-7,p.y);ctx.lineTo(player.trail[i+1].x-7,player.trail[i+1].y);ctx.stroke();ctx.restore();
- }
- ctx.save();ctx.translate(x,y);ctx.rotate(player.angle);ctx.shadowBlur=24;ctx.shadowColor=c.color;
- let g=ctx.createLinearGradient(-s/2,-s/2,s/2,s/2);g.addColorStop(0,'#fff');g.addColorStop(.25,c.color);g.addColorStop(1,'#24203e');
- ctx.fillStyle=g;ctx.fillRect(-s/2,-s/2,s,s);ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.strokeRect(-s/2+1,-s/2+1,s-2,s-2);
- ctx.shadowBlur=0;ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.save();ctx.scale(.65,.65);drawIconShape(c,s);ctx.stroke();ctx.restore();
- ctx.fillStyle='#fff';ctx.fillRect(-s*.22,-s*.2,s*.1,s*.1);ctx.fillRect(s*.12,-s*.2,s*.1,s*.1);
- if(shieldHits>0){ctx.strokeStyle='#54eaff';ctx.lineWidth=2;ctx.shadowBlur=18;ctx.shadowColor='#54eaff';ctx.beginPath();ctx.arc(0,0,s*.78,0,Math.PI*2);ctx.stroke()}
- ctx.restore();
-}
-function drawObstacle(o){
- ctx.save();
- if(o.type==='spike'){
-  const g=ctx.createLinearGradient(o.x,ground-o.h,o.x+o.w,ground);g.addColorStop(0,'#fff2ad');g.addColorStop(.4,'#ff55c9');g.addColorStop(1,'#863aff');
-  ctx.shadowBlur=20;ctx.shadowColor='#ff4bc8';ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(o.x,ground);ctx.lineTo(o.x+o.w/2,ground-o.h);ctx.lineTo(o.x+o.w,ground);ctx.closePath();ctx.fill();ctx.strokeStyle='#fff';ctx.stroke();
- }else if(o.type==='platform'){
-  ctx.shadowBlur=15;ctx.shadowColor='#54eaff';ctx.fillStyle='#24335b';ctx.fillRect(o.x,ground-o.h,o.w,o.h);ctx.fillStyle='#54eaff';ctx.fillRect(o.x,ground-o.h,o.w,4);ctx.strokeStyle='#bafaff';ctx.strokeRect(o.x,ground-o.h,o.w,o.h);
- }else{
-  ctx.shadowBlur=18;ctx.shadowColor='#ffe36b';ctx.fillStyle='#ffe36b';ctx.fillRect(o.x,ground-9,o.w,o.h);ctx.strokeStyle='#fff';ctx.strokeRect(o.x,ground-9,o.w,o.h);
- }
- ctx.restore();
+function gameLoop(now){
+ if(!game.running||game.paused)return;
+ const dt=Math.min(.035,(now-(game.last||now))/1000);game.last=now;
+ update(dt);draw();
+ if(game.running)requestAnimationFrame(gameLoop);
 }
 function draw(){
- drawBackground();obstacles.forEach(drawObstacle);
- if(mode==='playing'||mode==='paused'||mode==='over')drawCube();
- particles.forEach(p=>{ctx.globalAlpha=Math.max(0,p.life/p.max);ctx.fillStyle=p.color;ctx.shadowBlur=10;ctx.shadowColor=p.color;ctx.fillRect(p.x,p.y,p.size,p.size)});
- ctx.globalAlpha=1;ctx.shadowBlur=0;
- if(mode==='home'){ctx.save();ctx.translate(W*.5,H*.47);ctx.rotate(Math.sin(performance.now()*.0006)*.18);ctx.shadowBlur=28;ctx.shadowColor='#a66bff';ctx.fillStyle='#a66bff';ctx.fillRect(-17,-17,34,34);ctx.strokeStyle='#fff';ctx.strokeRect(-17,-17,34,34);ctx.restore()}
-}
-function loop(now){requestAnimationFrame(loop);if(!last)last=now;const dt=Math.min((now-last)/1000,.033);last=now;update(dt);draw()}
-function renderDifficulty(){
- const root=$('difficultyChoices');root.innerHTML='';
- difficulties.forEach(d=>{
-  const b=document.createElement('button');b.className='choice'+(save.difficulty===d.name?' selected':'');
-  b.innerHTML='<b>'+d.name.toUpperCase()+'</b><small>'+d.desc+'</small>';
-  b.onclick=()=>{save.difficulty=d.name;persist();renderDifficulty();refresh();toast(d.name.toUpperCase()+' SELECTED')};
-  root.append(b);
+ const m=activeMap(),t=game.time;
+ ctx.clearRect(0,0,W,H);
+ const grad=ctx.createLinearGradient(0,0,0,H);grad.addColorStop(0,"#100b20");grad.addColorStop(1,"#211638");ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
+ ctx.globalAlpha=.22;ctx.fillStyle=m.a;
+ for(let i=0;i<45;i++){const x=(i*137+game.distance*.06)%W,y=(i*71)%Math.max(1,ground-50);ctx.fillRect(x,y,2,2)}
+ ctx.globalAlpha=1;
+ // map scenery
+ ctx.strokeStyle=m.a;ctx.globalAlpha=.13;ctx.lineWidth=2;
+ for(let i=0;i<9;i++){
+ let x=(i*180-game.distance*.16)% (W+180);if(x<-40)x+=W+180;
+ if(game.map===5){ctx.beginPath();ctx.moveTo(x,ground-20);ctx.lineTo(x,ground-100);ctx.lineTo(x-12,ground-82);ctx.moveTo(x,ground-70);ctx.lineTo(x+14,ground-90);ctx.stroke()}
+ else if(game.map===1||game.map===10||game.map===8){ctx.fillStyle=m.b;ctx.fillRect(x,ground-70-(i%3)*30,55,70+(i%3)*30)}
+ else if(game.map===2||game.map===18){ctx.beginPath();ctx.arc(x,ground-150,35+i%3*15,0,Math.PI*2);ctx.stroke()}
+ else{ctx.strokeRect(x,ground-90-(i%3)*25,35,45+(i%3)*25)}
+ }
+ ctx.globalAlpha=1;
+ // ground
+ ctx.fillStyle="#171026";ctx.fillRect(0,ground,W,H-ground);
+ ctx.fillStyle=m.a;ctx.globalAlpha=.7;ctx.fillRect(0,ground,W,3);ctx.globalAlpha=1;
+ ctx.strokeStyle=m.b;ctx.globalAlpha=.17;ctx.lineWidth=1;
+ for(let x=-((game.distance*.7)%55);x<W;x+=55){ctx.beginPath();ctx.moveTo(x,ground);ctx.lineTo(x-100,H);ctx.stroke()}
+ for(let y=ground+20;y<H;y+=28){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
+ ctx.globalAlpha=1;
+ // obstacles
+ game.obstacles.forEach(o=>{
+ ctx.shadowBlur=15;ctx.shadowColor=m.a;ctx.fillStyle=m.a;
+ if(o.type==="spike"){
+ ctx.beginPath();ctx.moveTo(o.x,ground);ctx.lineTo(o.x+o.w/2,ground-o.h);ctx.lineTo(o.x+o.w,ground);ctx.closePath();ctx.fill();
+ }else{ctx.fillRect(o.x,ground-o.h,o.w,o.h);ctx.strokeStyle=m.b;ctx.strokeRect(o.x+4,ground-o.h+4,o.w-8,o.h-8)}
+ ctx.shadowBlur=0;
  });
-}
-function openGarage(){mode='garage';show('garage');renderGarage('icons')}
-function renderGarage(tab){
- document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
- $('garageorbs').textContent=save.orbs;$('garagelevel').textContent=level();$('garagexp').textContent=save.xp;
- const root=$('garagecontent');root.innerHTML='';
- if(tab==='icons'){
-  icons.forEach(item=>{
-   const owned=save.unlockedCubes.includes(item.id),selected=save.cube===item.id,el=document.createElement('div');el.className='item'+(selected?' selected':'');
-   const head=document.createElement('div');head.className='itemhead';
-   const preview=document.createElement('div');preview.className='preview';
-   const mini=document.createElement('canvas');mini.width=80;mini.height=80;preview.append(mini);
-   const m=mini.getContext('2d');m.translate(40,40);m.shadowBlur=14;m.shadowColor=item.color;m.fillStyle=item.color;m.fillRect(-24,-24,48,48);m.strokeStyle='#fff';m.lineWidth=2;m.strokeRect(-23,-23,46,46);m.shadowBlur=0;m.strokeStyle='#fff';m.lineWidth=3;m.save();m.scale(.75,.75);drawIconShapeMini(m,item,25);m.restore();
-   const info=document.createElement('div');info.innerHTML='<b>'+item.name+'</b><small>'+item.a[0]+' + '+item.b[0]+'</small>';
-   head.append(preview,info);el.append(head);
-   const button=document.createElement('button');button.className='btn';button.textContent=selected?'EQUIPPED':owned?'EQUIP':'✦ '+item.cost+' ORBS';
-   button.onclick=()=>{if(owned){save.cube=item.id;persist();updateAbilityLabels();renderGarage('icons')}else if(save.orbs>=item.cost){save.orbs-=item.cost;save.unlockedCubes.push(item.id);save.cube=item.id;persist();updateAbilityLabels();renderGarage('icons');toast('UNLOCKED: '+item.name)}else toast('NOT ENOUGH ORBS YET')};
-   el.append(button);root.append(el);
-  });
- }else if(tab==='trails'){
-  trails.forEach(item=>{
-   const owned=save.unlockedTrails.includes(item.id),selected=save.trail===item.id,el=document.createElement('div');el.className='item'+(selected?' selected':'');
-   el.innerHTML='<b>'+item.name+'</b><small>'+item.color+' energy trail</small>';
-   const b=document.createElement('button');b.className='btn';b.textContent=selected?'EQUIPPED':owned?'EQUIP':'✦ '+item.cost+' ORBS';
-   b.onclick=()=>{if(owned){save.trail=item.id;persist();renderGarage('trails')}else if(save.orbs>=item.cost){save.orbs-=item.cost;save.unlockedTrails.push(item.id);save.trail=item.id;persist();renderGarage('trails');toast('TRAIL UNLOCKED')}else toast('NOT ENOUGH ORBS')};
-   el.append(b);root.append(el);
-  });
- }else{
-  [['overdrive','Overdrive Duration'],['ghost','Legacy Phase Upgrade'],['chrono','Legacy Chrono Upgrade']].forEach(([id,name])=>{
-   const lv=save.upgrades[id]||0,cost=100+lv*125,el=document.createElement('div');el.className='item';
-   el.innerHTML='<b>'+name+'</b><small>Upgrade your Overdrive or keep your previous save upgrades.</small><div class="meter"><span style="width:'+lv*20+'%"></span></div><small>LEVEL '+lv+' / 5 • '+cost+' ORBS</small>';
-   const b=document.createElement('button');b.className='btn';b.textContent=lv>=5?'MAX LEVEL':'UPGRADE';b.disabled=lv>=5;b.onclick=()=>{if(save.orbs<cost){toast('NOT ENOUGH ORBS');return}save.orbs-=cost;save.upgrades[id]++;persist();renderGarage('upgrades')};el.append(b);root.append(el);
-  });
+ // orbs
+ game.orbs.forEach(o=>{ctx.beginPath();ctx.shadowBlur=13;ctx.shadowColor=m.b;ctx.fillStyle=m.b;ctx.arc(o.x,o.y,7,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0});
+ // trail
+ const p=game.player,tr=trails.find(x=>x.id===save.trail)||trails[0];
+ ctx.globalAlpha=.45;ctx.strokeStyle=tr.color;ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(p.x,p.y+p.size/2);ctx.lineTo(p.x-30,p.y+p.size/2+Math.sin(t*8)*3);ctx.stroke();ctx.globalAlpha=1;
+ // player
+ const ic=currentIcon();ctx.save();ctx.translate(p.x+p.size/2,p.y+p.size/2);ctx.rotate(Math.min(.65,Math.max(-.65,p.vy/900)));
+ ctx.globalAlpha=game.invuln>0&&Math.floor(t*15)%2===0?.4:1;
+ ctx.shadowBlur=game.shield>0?25:16;ctx.shadowColor=ic.color;ctx.fillStyle=ic.color;ctx.strokeStyle="#ffffff";ctx.lineWidth=2;
+ const s=p.size;
+ ctx.beginPath();
+ switch(ic.shape){
+ case 0:ctx.rect(-s/2,-s/2,s,s);break;
+ case 1:ctx.moveTo(0,-s/2);ctx.lineTo(s/2,s/2);ctx.lineTo(-s/2,s/2);break;
+ case 2:ctx.arc(0,0,s/2,0,Math.PI*2);break;
+ case 3:ctx.moveTo(0,-s/2);ctx.lineTo(s/2,0);ctx.lineTo(0,s/2);ctx.lineTo(-s/2,0);break;
+ case 4:ctx.roundRect(-s/2,-s/2,s,s,8);break;
+ case 5:ctx.moveTo(-s/2,-s/2);ctx.lineTo(s/2,-s/2);ctx.lineTo(0,s/2);break;
+ case 6:ctx.moveTo(0,-s/2);for(let i=1;i<6;i++){const a=-Math.PI/2+i*Math.PI*2/5;ctx.lineTo(Math.cos(a)*s/2,Math.sin(a)*s/2)}ctx.closePath();break;
+ default:ctx.moveTo(-s/2,-s/2);ctx.lineTo(s/2,-s/2);ctx.lineTo(s/2,s/2);ctx.lineTo(-s/2,s/2);ctx.closePath();break;
  }
+ ctx.fill();ctx.stroke();ctx.restore();
+ if(game.shield>0){ctx.beginPath();ctx.strokeStyle=m.b;ctx.globalAlpha=.7;ctx.lineWidth=2;ctx.arc(p.x+s/2,p.y+s/2,s*.9,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1}
+ game.particles.forEach(a=>{ctx.globalAlpha=clamp(a.life/a.max,0,1);ctx.fillStyle=a.color;ctx.fillRect(a.x,a.y,a.size,a.size)});ctx.globalAlpha=1;
 }
-function renderMissions(){
- const ms=[{key:'runs',name:'First Steps',desc:'Complete one run',v:save.missions.runs,goal:1,reward:30},{key:'score',name:'Score Chaser',desc:'Reach 250 in one run',v:save.missions.score,goal:250,reward:50},{key:'orbs',name:'Orb Collector',desc:'Earn 100 total Orbs',v:save.missions.orbs,goal:100,reward:60}];
- $('missionlist').innerHTML='';
- ms.forEach(m=>{const claimed=!!save['claimed_'+m.key],done=m.v>=m.goal,el=document.createElement('div');el.className='item';el.innerHTML='<b>'+m.name+'</b><small>'+m.desc+' • '+m.reward+' ORBS</small><div class="meter"><span style="width:'+Math.min(100,m.v/m.goal*100)+'%"></span></div><small>'+Math.min(m.v,m.goal)+' / '+m.goal+'</small>';const b=document.createElement('button');b.className='btn';b.style.width='100%';b.textContent=claimed?'CLAIMED':done?'CLAIM REWARD':'IN PROGRESS';b.disabled=!done||claimed;b.onclick=()=>{save.orbs+=m.reward;save['claimed_'+m.key]=true;persist();renderMissions();toast('MISSION REWARD CLAIMED')};el.append(b);$('missionlist').append(el)});
-}
-function drawIconShapeMini(cnv,item,s){
- const m=cnv;m.beginPath();
- const old=ctx; // Draw the same signature family in a tiny preview.
- m.strokeStyle='#fff';m.lineWidth=3;
- switch(item.shape){
- case 'bolt':m.moveTo(5,-s);m.lineTo(-s*.6,0);m.lineTo(0,0);m.lineTo(-4,s);m.lineTo(s*.7,-2);m.lineTo(2,-2);break;
- case 'sun':m.arc(0,0,s*.55,0,Math.PI*2);for(let i=0;i<8;i++){let a=i*Math.PI/4;m.moveTo(Math.cos(a)*s*.7,Math.sin(a)*s*.7);m.lineTo(Math.cos(a)*s,Math.sin(a)*s)}break;
- case 'star':for(let i=0;i<10;i++){let a=-Math.PI/2+i*Math.PI/5,r=i%2?s*.35:s;i?m.lineTo(Math.cos(a)*r,Math.sin(a)*r):m.moveTo(Math.cos(a)*r,Math.sin(a)*r)}m.closePath();break;
- case 'ice':m.moveTo(0,-s);m.lineTo(s*.7,0);m.lineTo(0,s);m.lineTo(-s*.7,0);m.closePath();break;
- case 'triangle':m.moveTo(0,-s);m.lineTo(s,s);m.lineTo(-s,s);m.closePath();break;
- case 'cross':m.rect(-s*.3,-s,s*.6,s*2);m.rect(-s,-s*.3,s*2,s*.6);break;
- case 'hex':for(let i=0;i<6;i++){let a=i*Math.PI/3;i?m.lineTo(Math.cos(a)*s,Math.sin(a)*s):m.moveTo(Math.cos(a)*s,Math.sin(a)*s)}m.closePath();break;
- case 'drop':m.moveTo(0,-s);m.quadraticCurveTo(s*1.2,s*.3,0,s);m.quadraticCurveTo(-s*1.2,s*.3,0,-s);break;
- case 'crown':m.moveTo(-s,s*.7);m.lineTo(-s,-s*.3);m.lineTo(-s*.3,s*.2);m.lineTo(0,-s);m.lineTo(s*.3,s*.2);m.lineTo(s,-s*.3);m.lineTo(s,s*.7);m.closePath();break;
- default:m.moveTo(0,-s);m.lineTo(s,0);m.lineTo(0,s);m.lineTo(-s,0);m.closePath();
- }
- m.stroke();
-}
-$('start').onclick=start;
-$('openGarage').onclick=openGarage;
-$('openMissions').onclick=()=>{mode='missions';renderMissions();show('missions')};
-$('openDifficulty').onclick=()=>{mode='difficulty';renderDifficulty();show('difficulty')};
-$('difficultyBack').onclick=()=>{mode='home';show('home');refresh()};
-$('garageback').onclick=$('missionback').onclick=$('runHome').onclick=()=>{mode='home';show('home');refresh()};
-$('retry').onclick=start;$('runGarage').onclick=openGarage;
-$('pausebtn').onclick=()=>{if(mode==='playing'){mode='paused';show('pause')}};
-$('resume').onclick=()=>{if(mode==='paused'){mode='playing';show('home');$('home').classList.add('hidden');last=performance.now()}};
-$('quit').onclick=()=>{mode='home';$('abilitybar').classList.add('hidden');$('pausebtn').classList.add('hidden');show('home');refresh()};
-document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>renderGarage(b.dataset.tab));
-$('overdrive').onclick=()=>activate('overdrive');
-$('powerA').onclick=()=>activate('powerA');
-$('powerB').onclick=()=>activate('powerB');
-canvas.addEventListener('pointerdown',e=>{e.preventDefault();if(mode==='playing')jump()});
-addEventListener('keydown',e=>{
- if(['Space','ArrowUp','KeyW'].includes(e.code)){e.preventDefault();if(mode==='playing')jump();else if(mode==='home'&&!$('home').classList.contains('hidden'))start()}
- if(mode==='playing'&&['Digit1','Digit2','Digit3'].includes(e.code))activate(({Digit1:'overdrive',Digit2:'powerA',Digit3:'powerB'})[e.code]);
- if(e.code==='Escape'){if(mode==='playing')$('pausebtn').click();else if(mode==='paused')$('resume').click()}
+
+/* Controls */
+window.addEventListener("keydown",e=>{
+ if(["Space","ArrowUp","KeyW"].includes(e.code)){e.preventDefault();jump()}
+ if(e.code==="Escape"||e.code==="KeyP"){if(game.running&&!game.paused)pauseGame();else if(game.paused)resumeGame()}
+ if(e.code==="ShiftLeft"||e.code==="KeyX")activateAbility();
 });
-refresh();updateAbilityLabels();intro();requestAnimationFrame(loop);
-})();
+canvas.addEventListener("pointerdown",e=>{if(game.running&&!game.paused)jump()});
+let touchStart=0;
+canvas.addEventListener("touchstart",()=>{touchStart=Date.now()},{passive:true});
+function renderSettings(){
+ $("difficultyButtons").innerHTML=difficulties.map(d=>`<button class="${save.difficulty===d.name?"primary":"secondary"}" onclick="setDifficulty('${d.name}')">${d.name}</button>`).join("");
+ $("soundToggle").checked=save.settings.sound!==false;$("reducedToggle").checked=!!save.settings.reduced;
+}
+function setDifficulty(name){save.difficulty=name;persist();renderSettings();toast(name+" difficulty selected")}
+$("soundToggle").addEventListener("change",e=>{save.settings.sound=e.target.checked;persist()});
+$("reducedToggle").addEventListener("change",e=>{save.settings.reduced=e.target.checked;persist()});
+
+/* Save backup */
+function exportSave(){
+ const blob=new Blob([JSON.stringify(save,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="GeoRunner-save-backup.json";a.click();URL.revokeObjectURL(url);
+}
+function importSave(event){
+ const file=event.target.files[0];if(!file)return;
+ const reader=new FileReader();
+ reader.onload=()=>{try{save=mergeSave(JSON.parse(reader.result));persist();setTheme(activeMap());refreshHome();toast("Save imported successfully.");openScreen("home")}catch(e){toast("That save file could not be read.")}};
+ reader.readAsText(file);
+}
+
+/* First-time initialization */
+function initialize(){
+ refreshHome();renderMaps();renderGarage();renderMissions();renderTrials();renderAchievements();renderEffects();renderSettings();
+ awardCheck();
+}
+initialize();
 </script>
 </body>
 </html>

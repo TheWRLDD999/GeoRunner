@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#080812">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="GeoRunner">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>GeoRunner — Neon Rush</title>
+<style>
+:root{--bg:#080812;--panel:rgba(17,16,35,.94);--line:rgba(255,255,255,.15);--muted:#aaa9c4;--white:#fff}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#fff;touch-action:none}
+body{display:grid;place-items:center}button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+#app{position:relative;width:100vw;height:100dvh;overflow:hidden;background:radial-gradient(ellipse at 50% 28%,#202044 0%,#0c0c1b 52%,#05050c 100%)}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+.hud{position:absolute;inset:0;pointer-events:none}
+.logo{position:absolute;left:20px;top:max(16px,env(safe-area-inset-top));font-size:clamp(15px,2.5vw,23px);font-weight:1000;letter-spacing:.16em;text-shadow:0 0 18px #9c55ff}
+.logo span{background:linear-gradient(90deg,#ff4bc8,#ffcc45,#5aff9a,#47dfff,#b66aff);background-clip:text;color:transparent}
+.score{position:absolute;right:20px;top:max(15px,env(safe-area-inset-top));text-align:right}.score small{font-size:9px;letter-spacing:.22em;color:#bdbbd6;font-weight:900}.score strong{display:block;font-size:clamp(22px,4vw,34px);line-height:1.1}.score em{font-style:normal;font-size:10px;color:#aaa9c4}
+#game-hint{position:absolute;bottom:max(12px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);font-size:10px;letter-spacing:.13em;color:#c9c8e0;white-space:nowrap;text-shadow:0 0 12px #a855f7}
+.overlay{position:absolute;inset:0;display:grid;place-items:center;padding:16px;background:rgba(4,4,13,.62);backdrop-filter:blur(9px);overflow:auto;touch-action:pan-y}
+.hidden{display:none!important}.panel{width:min(520px,95vw);max-height:92dvh;overflow:auto;padding:clamp(20px,4vw,32px);border:1px solid rgba(255,255,255,.18);border-radius:24px;background:linear-gradient(145deg,rgba(31,29,60,.97),rgba(10,10,24,.98));box-shadow:0 0 60px rgba(132,72,255,.22),inset 0 0 35px rgba(255,255,255,.025);text-align:center;touch-action:pan-y}
+.kicker{font-size:9px;letter-spacing:.3em;color:#72eaff;font-weight:1000}.title{font-size:clamp(35px,9vw,58px);line-height:1;margin:10px 0 8px;font-weight:1000;letter-spacing:.025em;background:linear-gradient(95deg,#ff5ecb,#ffcf55,#69f5a4,#55dfff,#b77bff);background-clip:text;color:transparent;filter:drop-shadow(0 0 18px #8d51ff55)}
+.sub{font-size:12px;line-height:1.6;color:#c2c0d9;max-width:360px;margin:0 auto 18px}
+.btn{border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:12px 15px;background:rgba(255,255,255,.07);font-size:11px;font-weight:1000;letter-spacing:.12em;text-transform:uppercase;transition:.15s}
+.btn:active{transform:scale(.97)}.primary{width:100%;border:0;background:linear-gradient(100deg,#ff4bc8,#9a59ff 48%,#38cfff);box-shadow:0 0 26px #a855f755;padding:15px;font-size:12px}
+.btnrow{display:flex;gap:9px;margin-top:10px}.btnrow .btn{flex:1}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:15px 0}
+.stat{padding:10px 6px;border:1px solid var(--line);border-radius:12px;background:#ffffff08}.stat b{display:block;font-size:18px}.stat small{font-size:8px;letter-spacing:.12em;color:#aaa9c4}
+.tabs{display:flex;gap:7px;margin:14px 0}.tab{flex:1;padding:10px 5px;font-size:9px}.tab.active{background:linear-gradient(100deg,#883dcb,#287ec2);border-color:#ffffff44}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;text-align:left}
+.item{border:1px solid #ffffff20;border-radius:14px;background:#ffffff08;padding:11px;min-width:0}
+.item.selected{border-color:#69e8ff;box-shadow:0 0 16px #44dfff33}.itemhead{display:flex;align-items:center;gap:9px}.swatch{width:35px;height:35px;border-radius:9px;border:2px solid #ffffffa0;box-shadow:0 0 14px currentColor;flex:none}
+.item b{font-size:11px}.item small{display:block;color:#aaa9c4;font-size:9px;margin-top:3px}.item button{width:100%;margin-top:9px}
+.meter{height:7px;border-radius:20px;background:#ffffff18;overflow:hidden;margin:7px 0}.meter span{display:block;height:100%;background:linear-gradient(90deg,#ff4bc8,#ffcc45,#5df2b2,#52dfff);border-radius:20px}
+#abilitybar{position:absolute;left:50%;bottom:max(34px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:7px;pointer-events:auto}
+.ability{width:clamp(66px,19vw,94px);padding:8px 4px 7px;border:1px solid #ffffff35;border-radius:12px;background:#0c0c20dd;box-shadow:0 0 15px #0008;text-align:center;position:relative;overflow:hidden}
+.ability b{display:block;font-size:9px;letter-spacing:.08em}.ability small{font-size:8px;color:#c0bdd5}.ability:disabled{opacity:.55}.ability .cool{position:absolute;inset:auto 0 0;height:3px;background:#ffffff30}.ability .cool span{display:block;height:100%;background:#62eaff}
+#pausebtn{position:absolute;right:18px;top:75px;pointer-events:auto;width:38px;height:38px;border-radius:11px;background:#111126cc;border:1px solid #ffffff30;font-size:16px}
+#toast{position:absolute;left:50%;top:20%;transform:translateX(-50%);padding:9px 14px;border-radius:20px;background:#17142ce8;border:1px solid #ffffff35;font-size:10px;letter-spacing:.1em;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
+#toast.show{opacity:1}
+@media(max-height:560px){.panel{padding:16px}.title{font-size:34px}.sub{margin-bottom:10px}.stats{margin:8px 0}.tabs{margin:8px 0}}
+</style>
+</head>
+<body>
+<div id="app">
+<canvas id="game"></canvas>
+<div class="hud">
+ <div class="logo">GEO<span>RUNNER</span></div>
+ <div class="score"><small>SCORE</small><strong id="score">00000</strong><em id="best">BEST 00000</em></div>
+ <div id="game-hint">TAP / CLICK / SPACE TO JUMP</div>
+ <div id="abilitybar" class="hidden">
+  <button class="ability" id="overdrive"><b>⚡ OVERDRIVE</b><small>2× rewards</small><div class="cool"><span></span></div></button>
+  <button class="ability" id="ghost"><b>◈ PHASE</b><small>Pass through</small><div class="cool"><span></span></div></button>
+  <button class="ability" id="chrono"><b>◷ CHRONO</b><small>Slow time</small><div class="cool"><span></span></div></button>
+ </div>
+ <button id="pausebtn" class="hidden" aria-label="Pause">Ⅱ</button>
+ <div id="toast"></div>
+</div>
+<div id="home" class="overlay">
+ <div class="panel">
+  <div class="kicker">NEON ARCADE • ENDLESS RUNNER</div><div class="title">GEORUNNER</div>
+  <p class="sub">Dodge the danger. Ride the rhythm. Build your legend.</p>
+  <div class="stats">
+   <div class="stat"><b id="homebest">0</b><small>BEST SCORE</small></div>
+   <div class="stat"><b id="homeorbs">0</b><small>ORBS</small></div>
+   <div class="stat"><b id="homelevel">1</b><small>RANK</small></div>
+  </div>
+  <button class="btn primary" id="start">▶ START RUN</button>
+  <div class="btnrow"><button class="btn" id="openGarage">◈ ICON GARAGE</button><button class="btn" id="openMissions">✦ MISSIONS</button></div>
+  <div class="controls sub" style="margin:14px auto 0;font-size:10px">TOUCH: TAP TO JUMP • MAC: SPACE / ↑ / CLICK<br>Abilities: buttons or keys 1 · 2 · 3</div>
+ </div>
+</div>
+<div id="garage" class="overlay hidden"><div class="panel">
+ <div class="kicker">CUSTOMISE YOUR RUNNER</div><div class="title" style="font-size:34px">ICON GARAGE</div>
+ <p class="sub">Make your cube yours. Unlock colours, trails and power upgrades.</p>
+ <div class="stats"><div class="stat"><b id="garageorbs">0</b><small>YOUR ORBS</small></div><div class="stat"><b id="garagelevel">1</b><small>RANK</small></div><div class="stat"><b id="garagexp">0</b><small>TOTAL XP</small></div></div>
+ <div class="tabs"><button class="btn tab active" data-tab="cubes">CUBES</button><button class="btn tab" data-tab="trails">TRAILS</button><button class="btn tab" data-tab="upgrades">UPGRADES</button></div>
+ <div id="garagecontent" class="grid"></div>
+ <button class="btn" id="garageback" style="width:100%;margin-top:13px">← BACK TO MENU</button>
+ </div></div>
+<div id="missions" class="overlay hidden"><div class="panel">
+ <div class="kicker">KEEP THE MOMENTUM</div><div class="title" style="font-size:34px">MISSIONS</div>
+ <p class="sub">Little goals. Extra rewards. New reasons to run it back.</p>
+ <div id="missionlist" style="display:grid;gap:9px;text-align:left"></div>
+ <button class="btn" id="missionback" style="width:100%;margin-top:14px">← BACK TO MENU</button>
+ </div></div>
+<div id="gameover" class="overlay hidden"><div class="panel">
+ <div class="kicker">RUN COMPLETE</div><div class="title" style="font-size:38px">NICE RUN!</div>
+ <p class="sub">Every run makes you stronger. Ready for another?</p>
+ <div class="stats"><div class="stat"><b id="finalscore">0</b><small>SCORE</small></div><div class="stat"><b id="earnedorbs">0</b><small>ORBS EARNED</small></div><div class="stat"><b id="earnedxp">0</b><small>XP EARNED</small></div></div>
+ <div id="newbest" class="kicker" style="margin:0 0 12px;color:#ffcf55"></div>
+ <button class="btn primary" id="retry">↻ RUN IT BACK</button>
+ <div class="btnrow"><button class="btn" id="runGarage">ICON GARAGE</button><button class="btn" id="runHome">MAIN MENU</button></div>
+ </div></div>
+<div id="pause" class="overlay hidden"><div class="panel"><div class="kicker">TAKE A BREATHER</div><div class="title" style="font-size:40px">PAUSED</div><p class="sub">Your run is waiting.</p><button class="btn primary" id="resume">RESUME</button><button class="btn" id="quit" style="width:100%;margin-top:9px">END RUN</button></div></div>
+</div>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),canvas=$('game'),ctx=canvas.getContext('2d');
+const STORE='georunner-save-v2';
+const defaults={best:0,orbs:0,xp:0,unlockedCubes:['classic'],cube:'classic',unlockedTrails:['spark'],trail:'spark',upgrades:{overdrive:0,ghost:0,chrono:0},missions:{runs:0,score:0,orbs:0}};
+let save;try{save={...defaults,...JSON.parse(localStorage.getItem(STORE)||'{}')};save.upgrades={...defaults.upgrades,...(save.upgrades||{})};save.missions={...defaults.missions,...(save.missions||{})}}catch(e){save={...defaults}};
+const cubes=[
+ {id:'classic',name:'Prism',cost:0,color:'#a66bff',desc:'The original icon'},
+ {id:'sunset',name:'Sunset',cost:45,color:'#ff5d9e',desc:'Pink to orange glow'},
+ {id:'volt',name:'Volt',cost:75,color:'#ffe34f',desc:'Electric yellow'},
+ {id:'aqua',name:'Aqua',cost:110,color:'#40eaff',desc:'Deep ocean energy'},
+ {id:'toxic',name:'Toxic',cost:150,color:'#65ff8b',desc:'Radioactive green'},
+ {id:'flame',name:'Inferno',cost:220,color:'#ff7545',desc:'Hot streak'},
+ {id:'cosmic',name:'Cosmic',cost:350,color:'#c18aff',desc:'Rare cosmic glow'},
+ {id:'glacier',name:'Glacier',cost:450,color:'#b8f6ff',desc:'Icy prism'}
+];
+const trails=[
+ {id:'spark',name:'Pixel Sparks',cost:0,color:'#c38bff'},
+ {id:'rainbow',name:'Rainbow Rush',cost:100,color:'rainbow'},
+ {id:'comet',name:'Comet Tail',cost:160,color:'#53eaff'},
+ {id:'embers',name:'Embers',cost:210,color:'#ff914d'}
+];
+const abilityInfo={overdrive:{base:6,cool:18},ghost:{base:3.2,cool:22},chrono:{base:4,cool:20}};
+let W=0,H=0,DPR=1,ground=0,last=0,mode='home',elapsed=0,score=0,speed=350,spawnTimer=1,runOrbs=0,runXp=0,runDistance=0;
+let obstacles=[],particles=[],floaters=[],player={x:80,y:0,size:32,vy:0,angle:0,grounded:true,coyote:0};
+let active={overdrive:0,ghost:0,chrono:0},cooldowns={overdrive:0,ghost:0,chrono:0},jumpBuffer=0;
+let lastRunNewBest=false,missionClaimed={};
+const rand=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function persist(){try{localStorage.setItem(STORE,JSON.stringify(save))}catch(e){}}
+function level(){return Math.floor(save.xp/250)+1}
+function xpToNext(){return 250-(save.xp%250)}
+function currentCube(){return cubes.find(c=>c.id===save.cube)||cubes[0]}
+function resize(){const r=canvas.getBoundingClientRect();DPR=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;canvas.width=Math.round(W*DPR);canvas.height=Math.round(H*DPR);ctx.setTransform(DPR,0,0,DPR,0,0);ground=H*.78;player.size=clamp(Math.min(W,H)*.075,27,39);player.x=Math.max(60,W*.16);if(player.grounded)player.y=ground-player.size}
+addEventListener('resize',resize);resize();
+function showToast(t){$('toast').textContent=t;$('toast').classList.add('show');clearTimeout(showToast.timer);showToast.timer=setTimeout(()=>$('toast').classList.remove('show'),1500)}
+function showOnly(id){['home','garage','missions','gameover','pause'].forEach(k=>$(k).classList.toggle('hidden',k!==id))}
+function refreshMenu(){
+ $('homebest').textContent=save.best;$('homeorbs').textContent=save.orbs;$('homelevel').textContent=level();
+ $('best').textContent='BEST '+String(save.best).padStart(5,'0');
+}
+function resetRun(){
+ score=0;elapsed=0;speed=350;spawnTimer=1.15;runOrbs=0;runXp=0;runDistance=0;obstacles=[];particles=[];floaters=[];
+ active={overdrive:0,ghost:0,chrono:0};cooldowns={overdrive:0,ghost:0,chrono:0};
+ player.y=ground-player.size;player.vy=0;player.angle=0;player.grounded=true;player.coyote=.1;player.trail=[];
+ $('score').textContent='00000';$('abilitybar').classList.remove('hidden');$('pausebtn').classList.remove('hidden');$('game-hint').textContent='TAP / CLICK / SPACE TO JUMP • 1 / 2 / 3 ABILITIES';
+}
+function startRun(){resetRun();mode='playing';showOnly('home');$('home').classList.add('hidden');$('gameover').classList.add('hidden');$('pause').classList.add('hidden');last=performance.now()}
+function jump(){if(mode!=='playing')return;if(player.grounded||player.coyote>0){player.vy=-Math.max(515,H*.79);player.grounded=false;player.coyote=0;burst(player.x+player.size/2,ground-2,'#b98cff',7)}}
+function spawn(){
+ let kind=Math.random();
+ if(kind<.13){obstacles.push({type:'platform',x:W+30,w:rand(75,120),h:rand(35,65),passed:false})}
+ else if(kind<.25){obstacles.push({type:'pad',x:W+30,w:22,h:10,passed:false})}
+ else{let n=Math.random()<.17?3:(Math.random()<.45?2:1);for(let i=0;i<n;i++)obstacles.push({type:'spike',x:W+30+i*player.size*.7,w:player.size*.76,h:player.size*rand(1.0,1.28),passed:false})}
+}
+function burst(x,y,color,n=10){for(let i=0;i<n;i++)particles.push({x,y,vx:rand(-180,180),vy:rand(-240,50),life:rand(.25,.75),max:.75,color,size:rand(2,5)})}
+function activate(which){
+ if(mode!=='playing'||cooldowns[which]>0||active[which]>0)return;
+ let lv=save.upgrades[which]||0;active[which]=abilityInfo[which].base+lv*(which==='ghost'?.65:.9);cooldowns[which]=abilityInfo[which].cool+lv*1.5;
+ showToast(({overdrive:'⚡ OVERDRIVE ACTIVE — 2× REWARDS',ghost:'◈ PHASE ACTIVE',chrono:'◷ CHRONO ACTIVE'})[which]);
+ burst(player.x+player.size/2,player.y+player.size/2,which==='overdrive'?'#ffe34f':which==='ghost'?'#58eaff':'#a78bfa',18);
+}
+function pauseGame(){if(mode!=='playing')return;mode='paused';$('pause').classList.remove('hidden')}
+function resumeGame(){if(mode!=='paused')return;mode='playing';$('pause').classList.add('hidden');last=performance.now()}
+function finishRun(){
+ if(mode!=='playing')return;mode='over';$('abilitybar').classList.add('hidden');$('pausebtn').classList.add('hidden');
+ const final=Math.floor(score),bonus=Math.floor(final/35)+(active.overdrive>0?0:0);
+ runOrbs+=bonus;runXp+=Math.floor(final/2);
+ const oldBest=save.best;save.best=Math.max(save.best,final);lastRunNewBest=final>oldBest;
+ save.orbs+=runOrbs;save.xp+=runXp;save.missions.runs++;save.missions.score=Math.max(save.missions.score,final);save.missions.orbs+=runOrbs;persist();
+ $('finalscore').textContent=final;$('earnedorbs').textContent=runOrbs;$('earnedxp').textContent=runXp;$('newbest').textContent=lastRunNewBest?'✦ NEW PERSONAL BEST!':'';
+ setTimeout(()=>$('gameover').classList.remove('hidden'),220);
+}
+function updateAbilities(dt){for(const k of Object.keys(active)){active[k]=Math.max(0,active[k]-dt);cooldowns[k]=Math.max(0,cooldowns[k]-dt);const b=$(k);b.disabled=cooldowns[k]>0||active[k]>0;b.querySelector('small').textContent=active[k]>0?active[k].toFixed(1)+'s ACTIVE':cooldowns[k]>0?Math.ceil(cooldowns[k])+'s COOLDOWN':({overdrive:'2× rewards',ghost:'Pass through',chrono:'Slow time'})[k];b.querySelector('.cool span').style.width=(100*(1-cooldowns[k]/(abilityInfo[k].cool+(save.upgrades[k]||0)*1.5)))+'%'}}
+function drawBackground(dt){
+ ctx.fillStyle='#080812';ctx.fillRect(0,0,W,H);
+ const bg=ctx.createRadialGradient(W*.52,H*.34,5,W*.52,H*.34,Math.max(W,H)*.8);bg.addColorStop(0,'rgba(58,43,100,.36)');bg.addColorStop(1,'rgba(3,3,12,0)');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+ const palette=['#ff55bf','#ffd45a','#68ff9d','#55dfff','#b77aff'];
+ for(let i=0;i<8;i++){let x=(i*177-(elapsed*17)%177);ctx.strokeStyle=palette[i%5]+'22';ctx.beginPath();ctx.moveTo(x,ground-190);ctx.lineTo(x,ground);ctx.stroke()}
+ ctx.strokeStyle='#6deaff55';ctx.beginPath();ctx.moveTo(0,ground);ctx.lineTo(W,ground);ctx.stroke();
+ ctx.save();ctx.beginPath();ctx.rect(0,ground,W,H-ground);ctx.clip();
+ for(let i=0;i<17;i++){let z=((i/17)+(elapsed*speed*.0006)%1)%1,y=ground+Math.pow(z,1.7)*(H-ground);ctx.strokeStyle=`rgba(90,210,255,${.08+z*.2})`;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
+ for(let i=-12;i<=12;i++){ctx.strokeStyle=['#ff65d122','#ffe36a22','#68ff9d22','#55dfff22','#b77aff22'][(i+30)%5];ctx.beginPath();ctx.moveTo(W/2+i*11,ground);ctx.lineTo(W/2+i*W*.105,H);ctx.stroke()}
+ ctx.restore();
+ const glow=ctx.createLinearGradient(0,ground-5,0,ground+12);glow.addColorStop(0,'#54eaffaa');glow.addColorStop(1,'#54eaff00');ctx.fillStyle=glow;ctx.fillRect(0,ground-4,W,16);
+}
+function drawCube(){
+ const s=player.size,x=player.x+s/2,y=player.y+s/2,c=currentCube();
+ if(!player.trail)player.trail=[];
+ player.trail.push({x,y});if(player.trail.length>9)player.trail.shift();
+ player.trail.forEach((p,i)=>{let a=(i/player.trail.length)*.18;ctx.fillStyle=save.trail==='rainbow'?`hsla(${(elapsed*180+i*35)%360},100%,65%,${a})`:save.trail==='embers'?`rgba(255,115,65,${a})`:save.trail==='comet'?`rgba(83,234,255,${a})`:`rgba(188,130,255,${a})`;ctx.fillRect(p.x-s*.3,p.y-s*.3,s*.6,s*.6)});
+ ctx.save();ctx.translate(x,y);ctx.rotate(player.angle);ctx.globalAlpha=active.ghost>0?.43:1;ctx.shadowBlur=active.ghost>0?34:23;ctx.shadowColor=c.color;
+ let g=ctx.createLinearGradient(-s/2,-s/2,s/2,s/2);g.addColorStop(0,'#ffffff');g.addColorStop(.28,c.color);g.addColorStop(1,'#32205f');ctx.fillStyle=g;ctx.fillRect(-s/2,-s/2,s,s);ctx.shadowBlur=0;ctx.strokeStyle='#ffffff';ctx.lineWidth=2;ctx.strokeRect(-s/2+1,-s/2+1,s-2,s-2);ctx.fillStyle='#fff';ctx.fillRect(-s*.25,-s*.22,s*.14,s*.14);ctx.fillRect(s*.11,-s*.22,s*.14,s*.14);ctx.restore();ctx.globalAlpha=1;
+}
+function drawObstacle(o){
+ if(o.type==='spike'){ctx.save();ctx.shadowBlur=18;ctx.shadowColor='#ff4db8';let grad=ctx.createLinearGradient(o.x,ground-o.h,o.x+o.w,ground);grad.addColorStop(0,'#fff0a8');grad.addColorStop(.35,'#ff59c9');grad.addColorStop(1,'#8d39ff');ctx.fillStyle=grad;ctx.beginPath();ctx.moveTo(o.x,ground);ctx.lineTo(o.x+o.w/2,ground-o.h);ctx.lineTo(o.x+o.w,ground);ctx.closePath();ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1;ctx.stroke();ctx.restore()}
+ else if(o.type==='platform'){ctx.save();ctx.shadowBlur=15;ctx.shadowColor='#4feaff';ctx.fillStyle='#234b77';ctx.fillRect(o.x,ground-o.h,o.w,o.h);ctx.fillStyle='#61efff';ctx.fillRect(o.x,ground-o.h,o.w,4);ctx.strokeStyle='#bafaff';ctx.strokeRect(o.x,ground-o.h,o.w,o.h);ctx.restore()}
+ else{ctx.save();ctx.shadowBlur=20;ctx.shadowColor='#ffe45b';ctx.fillStyle='#ffe45b';ctx.beginPath();ctx.roundRect(o.x,ground-8,o.w,o.h,5);ctx.fill();ctx.restore()}
+}
+function update(dt){
+ if(mode!=='playing')return;
+ const timeScale=active.chrono>0?.56:1,worldDt=dt*timeScale;
+ updateAbilities(dt);elapsed+=dt;speed=Math.min(690,speed+dt*7);const rewardMult=active.overdrive>0?2:1;
+ score+=dt*(10+speed*.012)*rewardMult;runDistance+=speed*worldDt;
+ if(Math.random()<dt*.22)runOrbs+=1*rewardMult;
+ $('score').textContent=String(Math.floor(score)).padStart(5,'0');
+ player.vy+=1700*worldDt;player.y+=player.vy*worldDt;
+ if(player.y>=ground-player.size){player.y=ground-player.size;player.vy=0;if(!player.grounded)player.coyote=.1;player.grounded=true;player.angle=Math.round(player.angle/(Math.PI/2))*(Math.PI/2)}else{player.grounded=false;player.coyote=Math.max(0,player.coyote-dt);player.angle+=worldDt*5.5}
+ spawnTimer-=worldDt;if(spawnTimer<=0){spawn();spawnTimer=rand(1.0,1.55)*Math.max(.72,350/speed)}
+ obstacles.forEach(o=>o.x-=speed*worldDt);
+ for(const o of obstacles){
+  const px=player.x+5,pr=player.x+player.size-5,py=player.y+5,pb=player.y+player.size-4;
+  if(o.type==='pad'&& !o.passed && pr>o.x && px<o.x+o.w && pb>ground-14 && player.grounded){o.passed=true;player.vy=-Math.max(690,H*.98);player.grounded=false;burst(o.x,ground-10,'#ffe45b',12);showToast('✦ JUMP PAD!')}
+  if(o.type==='platform'&&player.vy>=0&&pr>o.x&&px<o.x+o.w&&pb>=ground-o.h&&pb<=ground-o.h+Math.max(14,player.vy*worldDt+8)){player.y=ground-o.h-player.size;player.vy=0;player.grounded=true;player.coyote=.1}
+  if(o.type==='spike'&&active.ghost<=0&&pr>o.x+3&&px<o.x+o.w-3&&pb>ground-o.h*.7)finishRun();
+ }
+ obstacles=obstacles.filter(o=>o.x+o.w>-30);
+ particles.forEach(p=>{p.x+=p.vx*worldDt;p.y+=p.vy*worldDt;p.vy+=420*worldDt;p.life-=dt});particles=particles.filter(p=>p.life>0);
+}
+function draw(){
+ drawBackground(0);obstacles.forEach(drawObstacle);if(mode!=='home')drawCube();
+ particles.forEach(p=>{ctx.globalAlpha=Math.max(0,p.life/p.max);ctx.fillStyle=p.color;ctx.shadowBlur=10;ctx.shadowColor=p.color;ctx.fillRect(p.x,p.y,p.size,p.size)});ctx.globalAlpha=1;ctx.shadowBlur=0;
+ if(mode==='home'){const t=performance.now()*.00055,s=35;ctx.save();ctx.translate(W*.5,H*.46);ctx.rotate(t);ctx.shadowBlur=30;ctx.shadowColor='#c65cff';ctx.fillStyle='#b46bff';ctx.fillRect(-s/2,-s/2,s,s);ctx.strokeStyle='#fff';ctx.strokeRect(-s/2,-s/2,s,s);ctx.restore()}
+}
+function loop(now){requestAnimationFrame(loop);if(!last)last=now;const dt=Math.min((now-last)/1000,.033);last=now;update(dt);draw()}
+function openGarage(){mode='garage';showOnly('garage');renderGarage('cubes')}
+function renderGarage(tab){
+ document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+ $('garageorbs').textContent=save.orbs;$('garagelevel').textContent=level();$('garagexp').textContent=save.xp;
+ const root=$('garagecontent');root.innerHTML='';
+ if(tab==='cubes'||tab==='trails'){
+  const arr=tab==='cubes'?cubes:trails,unlocked=tab==='cubes'?save.unlockedCubes:save.unlockedTrails,selected=tab==='cubes'?save.cube:save.trail;
+  arr.forEach(item=>{const owned=unlocked.includes(item.id),activeItem=selected===item.id,el=document.createElement('div');el.className='item'+(activeItem?' selected':'');
+   const color=item.color==='rainbow'?'linear-gradient(90deg,red,orange,yellow,green,cyan,blue,violet)':item.color;
+   el.innerHTML=`<div class="itemhead"><div class="swatch" style="background:${color};color:${item.color==='rainbow'?'#c76cff':item.color}"></div><div><b>${item.name}</b><small>${item.desc}</small></div></div><button class="btn">${activeItem?'EQUIPPED':owned?'EQUIP':'✦ '+item.cost+' ORBS'}</button>`;
+   el.querySelector('button').onclick=()=>{if(owned){if(tab==='cubes')save.cube=item.id;else save.trail=item.id;persist();renderGarage(tab)}else if(save.orbs>=item.cost){save.orbs-=item.cost;unlocked.push(item.id);if(tab==='cubes')save.cube=item.id;else save.trail=item.id;persist();renderGarage(tab);showToast('UNLOCKED: '+item.name)}else showToast('NOT ENOUGH ORBS — KEEP RUNNING!')};root.appendChild(el);
+  });
+ }else{
+  const upgrades=[['overdrive','Overdrive Duration','Longer 2× reward boost'],['ghost','Phase Duration','Stay intangible longer'],['chrono','Chrono Duration','Slow time for longer']];
+  upgrades.forEach(([id,name,desc])=>{let lv=save.upgrades[id],cost=100+lv*125,el=document.createElement('div');el.className='item';el.innerHTML=`<div class="itemhead"><div class="swatch" style="background:linear-gradient(135deg,#ff4bc8,#5deaff)"></div><div><b>${name}</b><small>${desc}</small></div></div><div class="meter"><span style="width:${Math.min(100,lv*20)}%"></span></div><small>LEVEL ${lv} • NEXT: ${cost} ORBS</small><button class="btn">UPGRADE</button>`;el.querySelector('button').onclick=()=>{if(lv>=5){showToast('MAX LEVEL REACHED');return}if(save.orbs<cost){showToast('NOT ENOUGH ORBS');return}save.orbs-=cost;save.upgrades[id]++;persist();renderGarage('upgrades');showToast(name+' UPGRADED!')};root.appendChild(el)})
+ }
+}
+function renderMissions(){
+ const list=[{name:'First Steps',desc:'Complete 1 run',progress:Math.min(1,save.missions.runs),goal:1,reward:30,key:'runs'},{name:'Score Chaser',desc:'Reach 250 in one run',progress:Math.min(250,save.missions.score),goal:250,reward:50,key:'score'},{name:'Orb Hunter',desc:'Collect 100 total run Orbs',progress:Math.min(100,save.missions.orbs),goal:100,reward:60,key:'orbs'}];
+ $('missionlist').innerHTML='';
+ list.forEach(m=>{const claimed=!!save['claimed_'+m.key],done=m.progress>=m.goal,el=document.createElement('div');el.className='item';el.innerHTML=`<div style="display:flex;justify-content:space-between;gap:8px"><b>${m.name}</b><small>✦ ${m.reward} ORBS</small></div><small>${m.desc}</small><div class="meter"><span style="width:${m.progress/m.goal*100}%"></span></div><small>${m.progress}/${m.goal}</small><button class="btn" style="width:100%;margin-top:8px" ${!done||claimed?'disabled':''}>${claimed?'CLAIMED':done?'CLAIM REWARD':'IN PROGRESS'}</button>`;el.querySelector('button').onclick=()=>{if(done&&!claimed){save.orbs+=m.reward;save['claimed_'+m.key]=true;persist();renderMissions();showToast('MISSION REWARD CLAIMED!')}};$('missionlist').appendChild(el)})
+}
+$('start').onclick=startRun;$('openGarage').onclick=openGarage;$('openMissions').onclick=()=>{mode='missions';renderMissions();showOnly('missions')};
+$('garageback').onclick=()=>{mode='home';showOnly('home');refreshMenu()};$('missionback').onclick=()=>{mode='home';showOnly('home');refreshMenu()};
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>renderGarage(b.dataset.tab));
+$('retry').onclick=startRun;$('runGarage').onclick=openGarage;$('runHome').onclick=()=>{mode='home';showOnly('home');refreshMenu()};
+$('pausebtn').onclick=pauseGame;$('resume').onclick=resumeGame;$('quit').onclick=()=>{mode='home';$('pause').classList.add('hidden');$('abilitybar').classList.add('hidden');$('pausebtn').classList.add('hidden');showOnly('home');refreshMenu()};
+$('overdrive').onclick=()=>activate('overdrive');$('ghost').onclick=()=>activate('ghost');$('chrono').onclick=()=>activate('chrono');
+$('gameover').addEventListener('click',e=>e.stopPropagation());
+canvas.addEventListener('pointerdown',e=>{e.preventDefault();if(mode==='playing')jump()});
+addEventListener('keydown',e=>{if(['Space','ArrowUp','KeyW'].includes(e.code)){e.preventDefault();if(mode==='playing')jump();else if(mode==='home')startRun();else if(mode==='over')startRun()}if(mode==='playing'&&['Digit1','Digit2','Digit3'].includes(e.code))activate(({Digit1:'overdrive',Digit2:'ghost',Digit3:'chrono'})[e.code]);if(e.code==='Escape'){if(mode==='playing')pauseGame();else if(mode==='paused')resumeGame()}});
+refreshMenu();$('best').textContent='BEST '+String(save.best).padStart(5,'0');requestAnimationFrame(loop);
+})();
+</script>
+</body></html>
